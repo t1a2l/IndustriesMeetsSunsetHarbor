@@ -25,13 +25,17 @@
   </Target>
   <ItemGroup>
     <None Remove="Utils\Atlas\DeliveryNotificationAtlas.png" />
+    <None Remove="Utils\Atlas\IndustriesMeetsSunsetHarborAtlas.png" />
     <None Remove="Utils\Atlas\InfoIconRestaurantButtonAtlas.png" />
+    <None Remove="Utils\Atlas\MealsAtlas.png" />
     <None Remove="Utils\Atlas\sprites.png" />
     <None Remove="Utils\Atlas\spritesheet.png" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Utils\Atlas\DeliveryNotificationAtlas.png" />
+    <EmbeddedResource Include="Utils\Atlas\IndustriesMeetsSunsetHarborAtlas.png" />
     <EmbeddedResource Include="Utils\Atlas\InfoIconRestaurantButtonAtlas.png" />
+    <EmbeddedResource Include="Utils\Atlas\MealsAtlas.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CitiesHarmony.API" Version="2.2.0" />

@@ -4,6 +4,7 @@ using IndustriesMeetsSunsetHarbor.Managers;
 using UnityEngine;
 using ColossalFramework.DataBinding;
 using TransferManagerCore;
+using IndustriesMeetsSunsetHarbor.Utils;
 
 namespace IndustriesMeetsSunsetHarbor.AI
 {
@@ -693,7 +694,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
             int num, num2;
             for (int i = 0; i < m_incomingResources.Length; i++)
             {
-                string name = TransferManagerExtended.Util.AtlasUtils.GetSpriteName((CustomTransferReason.Reason)m_incomingResources[i]);
+                string name = AtlasUtils.GetSpriteName((CustomTransferReason.Reason)m_incomingResources[i]);
                 name = name.Replace("Grain", "Crops");
                 name = name.Replace("Flours", "Flour");
                 name = name.Replace("AnimalProducts", "Meat");

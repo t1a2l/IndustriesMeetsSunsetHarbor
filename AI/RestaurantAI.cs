@@ -7,6 +7,7 @@ using IndustriesMeetsSunsetHarbor.Managers;
 using ICities;
 using System.Linq;
 using TransferManagerCore;
+using IndustriesMeetsSunsetHarbor.Utils;
 
 namespace IndustriesMeetsSunsetHarbor.AI
 {
@@ -953,21 +954,21 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 baseTooltip = TooltipHelper.Append(baseTooltip, TooltipHelper.Format(LocaleFormatter.WorkplaceCount, LocaleFormatter.FormatGeneric("AIINFO_WORKPLACES_ACCUMULATION", num), LocaleFormatter.Info2, LocaleFormatter.FormatGeneric("AIINFO_VISITOR_CAPACITY", num2)));
             }
             bool flag1 = m_inputResource1 != CustomTransferReason.Reason.None;
-            string text1 = (m_inputResource1 == CustomTransferReason.Reason.None) ? string.Empty : TransferManagerExtended.Util.AtlasUtils.GetSpriteName(m_inputResource1);
+            string text1 = (m_inputResource1 == CustomTransferReason.Reason.None) ? string.Empty : AtlasUtils.GetSpriteName(m_inputResource1);
             bool flag2 = m_inputResource2 != CustomTransferReason.Reason.None;
-            string text2 = (m_inputResource2 == CustomTransferReason.Reason.None) ? string.Empty : TransferManagerExtended.Util.AtlasUtils.GetSpriteName(m_inputResource2);
+            string text2 = (m_inputResource2 == CustomTransferReason.Reason.None) ? string.Empty : AtlasUtils.GetSpriteName(m_inputResource2);
             bool flag3 = m_inputResource3 != CustomTransferReason.Reason.None;
-            string text3 = (m_inputResource3 == CustomTransferReason.Reason.None) ? string.Empty : TransferManagerExtended.Util.AtlasUtils.GetSpriteName(m_inputResource3);
+            string text3 = (m_inputResource3 == CustomTransferReason.Reason.None) ? string.Empty : AtlasUtils.GetSpriteName(m_inputResource3);
             bool flag4 = m_inputResource4 != CustomTransferReason.Reason.None;
-            string text4 = (m_inputResource4 == CustomTransferReason.Reason.None) ? string.Empty : TransferManagerExtended.Util.AtlasUtils.GetSpriteName(m_inputResource4);
+            string text4 = (m_inputResource4 == CustomTransferReason.Reason.None) ? string.Empty : AtlasUtils.GetSpriteName(m_inputResource4);
             bool flag5 = m_inputResource5 != CustomTransferReason.Reason.None;
-            string text5 = (m_inputResource5 == CustomTransferReason.Reason.None) ? string.Empty : TransferManagerExtended.Util.AtlasUtils.GetSpriteName(m_inputResource5);
+            string text5 = (m_inputResource5 == CustomTransferReason.Reason.None) ? string.Empty : AtlasUtils.GetSpriteName(m_inputResource5);
             bool flag6 = m_inputResource6 != CustomTransferReason.Reason.None;
-            string text6 = (m_inputResource6 == CustomTransferReason.Reason.None) ? string.Empty : TransferManagerExtended.Util.AtlasUtils.GetSpriteName(m_inputResource6);
+            string text6 = (m_inputResource6 == CustomTransferReason.Reason.None) ? string.Empty : AtlasUtils.GetSpriteName(m_inputResource6);
             bool flag7 = m_inputResource7 != CustomTransferReason.Reason.None;
-            string text7 = (m_inputResource7 == CustomTransferReason.Reason.None) ? string.Empty : TransferManagerExtended.Util.AtlasUtils.GetSpriteName(m_inputResource7);
+            string text7 = (m_inputResource7 == CustomTransferReason.Reason.None) ? string.Empty : AtlasUtils.GetSpriteName(m_inputResource7);
             bool flag8 = m_inputResource8 != CustomTransferReason.Reason.None;
-            string text8 = (m_inputResource8 == CustomTransferReason.Reason.None) ? string.Empty : TransferManagerExtended.Util.AtlasUtils.GetSpriteName(m_inputResource8);
+            string text8 = (m_inputResource8 == CustomTransferReason.Reason.None) ? string.Empty : AtlasUtils.GetSpriteName(m_inputResource8);
             string addTooltip = TooltipHelper.Format("arrowVisible", "true", "input1Visible", flag1.ToString(), "input2Visible", flag2.ToString(), "input3Visible", flag3.ToString(), "input4Visible", flag4.ToString(), "input5Visible", flag5.ToString(), "input6Visible", flag6.ToString(), "input7Visible", flag7.ToString(), "input8Visible", flag8.ToString(), "outputVisible", "true");
             string addTooltip2 = TooltipHelper.Format("input1", text1, "input2", text2, "input3", text3, "input4", text4, "input5", text5, "input6", text6, "input7", text7, "input8", text8, "output", "Meals");
             string addTooltip3 = TooltipHelper.Format("input1", text1, "input2", text2, "input3", text3, "input4", text4, "input5", text5, "input6", text6, "input7", text7, "input8", text8, "output", "DeliveryMeals");
