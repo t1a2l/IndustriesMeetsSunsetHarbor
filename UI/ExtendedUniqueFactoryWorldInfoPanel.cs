@@ -12,6 +12,7 @@ using IndustriesMeetsSunsetHarbor.AI;
 using IndustriesMeetsSunsetHarbor.Managers;
 using TransferManagerCore;
 using UnityEngine;
+using IndustriesMeetsSunsetHarbor.Utils;
 
 namespace IndustriesMeetsSunsetHarbor.UI
 {
@@ -68,6 +69,29 @@ namespace IndustriesMeetsSunsetHarbor.UI
         private List<string> m_outputItems;
 
         private List<UIPanel> m_tempInputs = [];
+
+        private readonly List<SplitBuffer> m_splitBuffers = [];
+
+        private const float INPUT_SLOT_WIDTH = 122f;
+
+        private const float INPUT_SLOT_GAP = 10f;
+
+        // a slot with alternatives grows so that their names stay readable
+        private const float ALTERNATIVE_WIDTH = 72f;
+
+        // two lines of text under the icon
+        private const float NAME_HEIGHT = 33f;
+
+        private const float INPUT_SIDE_MARGINS = 52f;
+
+        // the bar of one alternative resource inside a shared input slot
+        private struct SplitBuffer
+        {
+            public int m_inputIndex;
+            public CustomTransferReason.Reason m_reason;
+            public string m_label;
+            public UIProgressBar m_bar;
+        }
 
         public UIComponent MovingPanel
         {
@@ -183,6 +207,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                     Destroy(panel.gameObject);
             }
             m_tempInputs.Clear();
+            m_splitBuffers.Clear();
             m_inputItems = [];
             m_outputItems = [];
             ushort building = m_InstanceID.Building;
@@ -190,18 +215,14 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_extendedUniqueFactoryAI = data.Info.m_buildingAI as ExtendedUniqueFactoryAI;
             m_inputResourceCount = GetInputResourceCount(ref m_inputItems, m_extendedUniqueFactoryAI);
 
-            if(m_inputResourceCount > 4)
+            float inputsWidth = 0f;
+            for (int i = 0; i < m_inputResourceCount; i++)
             {
-                component.width = 680f;
+                inputsWidth += GetInputSlotWidth(GetInputResource(ref m_inputItems, i)) + INPUT_SLOT_GAP;
             }
-            else if (m_inputResourceCount > 6)
-            {
-                component.width = 980f;
-            }
-            else
-            {
-                component.width = 580f;
-            }
+            component.width = Mathf.Max(580f, inputsWidth + INPUT_SIDE_MARGINS);
+            // the status text is anchored to the right side of this row, which does not grow by itself
+            m_status.parent.width = component.width - 19f;
 
             m_inputs.SetItemCount(m_inputResourceCount);
             m_outputResourceCount = GetOutputResourceCount(ref m_outputItems, m_extendedUniqueFactoryAI);
@@ -214,35 +235,34 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 {
                     int index = i + 1;
                     m_inputs.items[i].name = "UniqueFactoryInputResource" + index;
+                    float slotWidth = GetInputSlotWidth(transferReasons);
+                    m_inputs.items[i].width = slotWidth;
                     if (transferReasons.Count(r => r != CustomTransferReason.Reason.None) == 1)
                     {
+                        // the slot may have been split for the previously selected building
+                        m_inputs.items[i].Find<UIPanel>("Storage").Show();
                         UILabel uILabel = m_inputs.items[i].Find<UILabel>("ResourceLabel");
                         UISprite uISprite = m_inputs.items[i].Find<UISprite>("ResourceIcon");
-                        uILabel.text = GetInputResourceName(transferReasons[0]);
-                        uISprite.atlas = TransferManagerExtended.Util.AtlasUtils.GetResourceAtlas(transferReasons[0]);
-                        uISprite.spriteName = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(transferReasons[0]);
+                        UILabelUtils.SetFittedText(uILabel, GetInputResourceName(transferReasons[0]), 0.8125f, INPUT_SLOT_WIDTH, NAME_HEIGHT);
+                        uISprite.atlas = AtlasUtils.GetResourceAtlas(transferReasons[0]);
+                        uISprite.spriteName = AtlasUtils.GetSpriteName(transferReasons[0]);
                     }
                     else
                     {
                         m_inputs.items[i].Find<UIPanel>("Storage").Hide();
-                        MakeSplitedStorage(m_inputs.items[i], transferReasons);
+                        MakeSplitedStorage(m_inputs.items[i], i, transferReasons);
                     }
                     UIPanel Storage = m_inputs.items[i].Find<UIPanel>("Storage");
                     UISprite Arrow = m_inputs.items[i].Find<UISprite>("Arrow");
                     Storage.relativePosition = new Vector3(0, 80);
-                    Arrow.relativePosition = new Vector3(58, 138);
+                    Arrow.relativePosition = new Vector3(slotWidth / 2f - 3f, 138);
                 }
             }
             for (int i = 0; i < m_outputResourceCount; i++)
             {
                 UILabel uILabel = m_outputs.items[i].Find<UILabel>("ProductLabel");
                 UISprite uISprite = m_outputs.items[i].Find<UISprite>("LuxuryProductIcon");
-                var text = GetOutputResourceName(ref m_outputItems, i);
-                if(text.Contains("Products") && text.Length > 15)
-                {
-                    text = text.Replace("Products", "Prods");
-                }
-                uILabel.text = text;
+                UILabelUtils.SetFittedText(uILabel, GetOutputResourceName(ref m_outputItems, i), 0.8125f, INPUT_SLOT_WIDTH, NAME_HEIGHT);
                 uISprite.atlas = GetOutputResourceAtlas(ref m_outputItems, i);
                 uISprite.spriteName = GetOutputResourceSpriteName(ref m_outputItems, i);
                 uILabel.relativePosition = new Vector3(-30, 145);
@@ -402,7 +422,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                     
                     if (transferReasons.Count(r => r != CustomTransferReason.Reason.None) == 1)
                     {
-                        uIProgressBar.progressColor = IndustryWorldInfoPanel.instance.GetResourceColor((TransferManager.TransferReason)transferReasons[0]);
+                        uIProgressBar.progressColor = Managers.ResourceColors.Get((TransferManager.TransferReason)transferReasons[0]);
                         text = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), FormatResource, formatResourceWithUnit);
                         uIProgressBar.tooltip = text + Environment.NewLine + Environment.NewLine + StringUtils.SafeFormat(Locale.Get("RESOURCEDESCRIPTION", transferReasons[0].ToString()));
                     }
@@ -412,6 +432,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                     }
                 }                
             }
+            UpdateSplitBuffers();
             for (int i = 0; i < m_outputResourceCount; i++)
             {
                 UIProgressBar uIProgressBar = m_outputs.items[i].Find<UIProgressBar>("ProductBuffer");
@@ -421,7 +442,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 string text;
                 var outputResource = GetOutputResource(ref m_outputItems, i);
                 var formatResourceWithUnit = IndustryWorldInfoPanel.FormatResourceWithUnit((uint)capacity, (TransferManager.TransferReason)outputResource);
-                uIProgressBar.progressColor = IndustryWorldInfoPanel.instance.GetResourceColor((TransferManager.TransferReason)outputResource);
+                uIProgressBar.progressColor = Managers.ResourceColors.Get((TransferManager.TransferReason)outputResource);
                 text = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), FormatResource, formatResourceWithUnit);
                 uIProgressBar.tooltip = text + Environment.NewLine + Environment.NewLine + StringUtils.SafeFormat(Locale.Get("RESOURCEDESCRIPTION", outputResource.ToString()));
                 productStorage.tooltip = text;
@@ -468,8 +489,9 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_expenses.text = inputs_expenses.ToString(Settings.moneyFormatNoCents, LocaleManager.cultureInfo);
 
             long outputs_income = 0;
-            outputs_income += building.m_education3 * extendedUniqueFactoryAI.m_outputRate1 * 16 / 100 * IndustryBuildingAI.GetResourcePrice((TransferManager.TransferReason)extendedUniqueFactoryAI.m_outputResource1) / 10000;
-            outputs_income += building.m_education3 * extendedUniqueFactoryAI.m_outputRate2 * 16 / 100 * IndustryBuildingAI.GetResourcePrice((TransferManager.TransferReason)extendedUniqueFactoryAI.m_outputResource2) / 10000;
+            extendedUniqueFactoryAI.GetWeeklyOutput(ref building, out int mainOutput, out int subOutput);
+            outputs_income += (long)mainOutput * TransferManagerUtils.GetResourcePrice(extendedUniqueFactoryAI.m_outputResource1) / 10000;
+            outputs_income += (long)subOutput * TransferManagerUtils.GetResourcePrice(extendedUniqueFactoryAI.m_outputResource2) / 10000;
             m_income.text = outputs_income.ToString(Settings.moneyFormatNoCents, LocaleManager.cultureInfo);
 
             if (Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building].m_productionRate > 0)
@@ -497,40 +519,40 @@ namespace IndustriesMeetsSunsetHarbor.UI
                     capacity = extendedUniqueFactoryAI.GetInputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
                 case "m_inputResource2":
-                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource1);
-                    capacity = extendedUniqueFactoryAI.GetInputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
+                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource2);
+                    capacity = extendedUniqueFactoryAI.GetInputBufferSize2(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
                 case "m_inputResource3":
-                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource1);
-                    capacity = extendedUniqueFactoryAI.GetInputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
+                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource3);
+                    capacity = extendedUniqueFactoryAI.GetInputBufferSize3(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
                 case "m_inputResource4":
-                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource1);
-                    capacity = extendedUniqueFactoryAI.GetInputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
+                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource4);
+                    capacity = extendedUniqueFactoryAI.GetInputBufferSize4(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
                 case "m_inputResource5":
-                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource1);
-                    capacity = extendedUniqueFactoryAI.GetInputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
+                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource5);
+                    capacity = extendedUniqueFactoryAI.GetInputBufferSize5(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
                 case "m_inputResource6":
-                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource1);
-                    capacity = extendedUniqueFactoryAI.GetInputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
+                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource6);
+                    capacity = extendedUniqueFactoryAI.GetInputBufferSize6(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
                 case "m_inputResource7":
-                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource1);
-                    capacity = extendedUniqueFactoryAI.GetInputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
+                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource7);
+                    capacity = extendedUniqueFactoryAI.GetInputBufferSize7(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
                 case "m_inputResource8":
-                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource1);
-                    capacity = extendedUniqueFactoryAI.GetInputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
+                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource8);
+                    capacity = extendedUniqueFactoryAI.GetInputBufferSize8(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
                 case "m_outputResource1":
-                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource1);
-                    capacity = extendedUniqueFactoryAI.GetInputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
+                    amount = (int)CustomBuffersManager.GetCustomBuffer(m_InstanceID.Building).Get((int)extendedUniqueFactoryAI.m_outputResource1);
+                    capacity = extendedUniqueFactoryAI.GetOutputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
                 case "m_outputResource2":
-                    amount = GetInputBufferAmount(extendedUniqueFactoryAI.m_inputResource1);
-                    capacity = extendedUniqueFactoryAI.GetInputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
+                    amount = (int)CustomBuffersManager.GetCustomBuffer(m_InstanceID.Building).Get((int)extendedUniqueFactoryAI.m_outputResource2);
+                    capacity = extendedUniqueFactoryAI.GetOutputBufferSize2(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
             }
             return IndustryWorldInfoPanel.SafelyNormalize(amount, capacity);
@@ -553,16 +575,15 @@ namespace IndustriesMeetsSunsetHarbor.UI
             return amount;
         }
 
+        private static float GetInputSlotWidth(CustomTransferReason.Reason[] reasons)
+        {
+            int count = reasons == null ? 0 : reasons.Count(r => r != CustomTransferReason.Reason.None);
+            return count > 1 ? Mathf.Max(INPUT_SLOT_WIDTH, count * ALTERNATIVE_WIDTH) : INPUT_SLOT_WIDTH;
+        }
+
         private string GetInputResourceName(CustomTransferReason.Reason reason)
         {
-            if (reason != CustomTransferReason.Reason.None)
-            {
-                if (reason >= CustomTransferReason.Reason.MealsDeliveryLow)
-                {
-                    return TransferManagerUtils.GetTransferReasonName((int)reason);
-                }
-            }
-            return reason.ToString();
+            return UILabelUtils.GetResourceName(reason);
         }
 
         private string GetOutputResourceName(ref List<string> items, int resourceIndex)
@@ -572,10 +593,10 @@ namespace IndustriesMeetsSunsetHarbor.UI
             switch (items[resourceIndex])
             {
                 case "m_outputResource1":
-                    name = extendedUniqueFactoryAI.m_outputResource1 >= CustomTransferReason.Reason.MealsDeliveryLow ? TransferManagerUtils.GetTransferReasonName((int)extendedUniqueFactoryAI.m_outputResource1) : Locale.Get("WAREHOUSEPANEL_RESOURCE", extendedUniqueFactoryAI.m_outputResource1.ToString());
+                    name = UILabelUtils.GetResourceName(extendedUniqueFactoryAI.m_outputResource1);
                     break;
                 case "m_outputResource2":
-                    name = extendedUniqueFactoryAI.m_outputResource2 >= CustomTransferReason.Reason.MealsDeliveryLow ? TransferManagerUtils.GetTransferReasonName((int)extendedUniqueFactoryAI.m_outputResource2) : Locale.Get("WAREHOUSEPANEL_RESOURCE", extendedUniqueFactoryAI.m_outputResource2.ToString());
+                    name = UILabelUtils.GetResourceName(extendedUniqueFactoryAI.m_outputResource2);
                     break;
             }
             return name;
@@ -587,7 +608,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             {
                 if (reason >= CustomTransferReason.Reason.MealsDeliveryLow)
                 {
-                    return TransferManagerExtended.Util.TextureUtils.GetAtlas("IndustriesMeetsSunsetHarborAtlas");
+                    return TextureUtils.GetAtlas("IndustriesMeetsSunsetHarborAtlas");
                 }
             }
             return UITextures.InGameAtlas;
@@ -600,7 +621,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             {
                 if (reason >= CustomTransferReason.Reason.MealsDeliveryLow)
                 {
-                    return TransferManagerExtended.Util.TextureUtils.GetAtlas("IndustriesMeetsSunsetHarborAtlas");
+                    return TextureUtils.GetAtlas("IndustriesMeetsSunsetHarborAtlas");
                 }
             }
             return UITextures.InGameAtlas;
@@ -612,7 +633,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             {
                 case "m_outputResource1":
                 case "m_outputResource2":
-                    return TransferManagerExtended.Util.AtlasUtils.GetSpriteName(GetOutputResource(ref items, resourceIndex));;
+                    return AtlasUtils.GetSpriteName(GetOutputResource(ref items, resourceIndex));;
             }
             return null;
         }
@@ -885,75 +906,80 @@ namespace IndustriesMeetsSunsetHarbor.UI
             MovingPanel.Hide();
         }
 
-        private void MakeSplitedStorage(UIPanel parent, CustomTransferReason.Reason[] transferReasons)
+        private void MakeSplitedStorage(UIPanel parent, int inputIndex, CustomTransferReason.Reason[] transferReasons)
         {
-            var custom_buffers = CustomBuffersManager.GetCustomBuffer(m_InstanceID.Building);
-
-            var cx = -40f;
-            for (int i = 0; i < transferReasons.Length; i++)
+            var reasons = transferReasons.Where(r => r != CustomTransferReason.Reason.None).ToArray();
+            float boxWidth = parent.width / reasons.Length;
+            for (int i = 0; i < reasons.Length; i++)
             {
-                if (transferReasons[i] != CustomTransferReason.Reason.None)
-                {
-                    string label;
-                    if (transferReasons[i] >= CustomTransferReason.Reason.MealsDeliveryLow)
-                    {
-                        label = TransferManagerUtils.GetTransferReasonName((int)transferReasons[i]);
-                    }
-                    else
-                    {
-                        label = transferReasons[i].ToString();
-                    }
-                    var go = new GameObject();
-
-                    if (i == 1)
-                    {
-                        cx = 1f;
-                    }
-                    if (i == 2)
-                    {
-                        cx = 42f;
-                    }
-
-                    var tempStorage = MakeStorageBox(go, parent, label, transferReasons[i], cx, out UIProgressBar buffer);
-                    tempStorage.Show();
-                    m_tempInputs.Add(tempStorage);
-                    buffer.value = custom_buffers.Get((int)transferReasons[i]);
-                }
+                string label = GetInputResourceName(reasons[i]);
+                var tempStorage = MakeStorageBox(parent, label, reasons[i], i * boxWidth, boxWidth, out UIProgressBar buffer);
+                tempStorage.Show();
+                m_tempInputs.Add(tempStorage);
+                m_splitBuffers.Add(new SplitBuffer { m_inputIndex = inputIndex, m_reason = reasons[i], m_label = label, m_bar = buffer });
             }
         }
 
-        private UIPanel MakeStorageBox(GameObject gameObject, UIPanel details, string label, CustomTransferReason.Reason transferReason, float cx, out UIProgressBar buffer)
+        private void UpdateSplitBuffers()
         {
-            gameObject = Instantiate(Find<UIPanel>("Storage").gameObject, details.transform, false);
-            var box = gameObject.GetComponent<UIPanel>();
-            box.name = "Storage" + label.Replace("\n", "");
-            box.anchor = UIAnchorStyle.None;
-            box.relativePosition = new Vector3(cx, 80f);
-            box.autoLayout = false;
-            box.size = new Vector2(50f, 64f);
-            box.backgroundSprite = "";
+            var custom_buffers = CustomBuffersManager.GetCustomBuffer(m_InstanceID.Building);
+            foreach (var split in m_splitBuffers)
+            {
+                // the alternatives share the capacity of their slot
+                GetBufferProgress(ref m_inputItems, split.m_inputIndex, out _, out var capacity);
+                int amount = (int)custom_buffers.Get((int)split.m_reason);
+                split.m_bar.value = IndustryWorldInfoPanel.SafelyNormalize(amount, capacity);
+                split.m_bar.progressColor = Managers.ResourceColors.Get((TransferManager.TransferReason)split.m_reason);
+                split.m_bar.tooltip = split.m_label + Environment.NewLine + StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"),
+                    IndustryWorldInfoPanel.FormatResource((uint)amount), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)capacity, (TransferManager.TransferReason)split.m_reason));
+            }
+        }
 
+        private UIPanel MakeStorageBox(UIPanel parent, string label, CustomTransferReason.Reason transferReason, float x, float width, out UIProgressBar buffer)
+        {
+            const float height = 64f;
+            var box = Instantiate(parent.Find<UIPanel>("Storage").gameObject, parent.transform, false).GetComponent<UIPanel>();
+            var layout = box.Find<UIPanel>("LayoutPanel");
+            var iconPanel = layout.Find<UIPanel>("Panel");
             var icon = box.Find<UISprite>("ResourceIcon");
-            icon.relativePosition = new Vector3(65f, 10f);
-            icon.size = new Vector2(30f, 30f);
-            icon.atlas = GetInputResourceAtlas(transferReason);
-            icon.spriteName = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(transferReason, false);
-
-            buffer = box.Find<UIProgressBar>("ResourceBuffer");
-            buffer.name = label.Replace("\n", "") + "Buffer";
-            buffer.relativePosition = new Vector3(29f, -29f);
-            buffer.size = new Vector2(64f, 40f);
-
-            box.Find<UIPanel>("LayoutPanel").autoLayout = false;
-
             var lbl = box.Find<UILabel>("ResourceLabel");
-            lbl.text = label;
-            lbl.name = "Storage" + label.Replace("\n", "") + "Label";
-            lbl.relativePosition = new Vector3(0f, 35f);
-            lbl.textScale = 0.6f;
-            lbl.autoHeight = true;
+            buffer = box.Find<UIProgressBar>("ResourceBuffer");
+
+            // everything below is placed by hand, so stop the anchors and the auto layout from moving it
+            layout.autoLayout = false;
+            foreach (var part in new UIComponent[] { box, layout, iconPanel, icon, lbl, buffer })
+            {
+                part.anchor = UIAnchorStyle.None;
+            }
+
+            string id = label.Replace("\n", "");
+            box.name = "Storage" + id;
+            box.backgroundSprite = "";
+            box.size = new Vector2(width, height);
+            box.relativePosition = new Vector3(x, 80f);
+
+            layout.size = new Vector2(width, height);
+            layout.relativePosition = Vector3.zero;
+            iconPanel.size = new Vector2(width, 30f);
+            iconPanel.relativePosition = new Vector3(0f, 2f);
+
+            icon.size = new Vector2(30f, 30f);
+            icon.relativePosition = new Vector3((width - 30f) / 2f, 0f);
+            icon.atlas = GetInputResourceAtlas(transferReason);
+            icon.spriteName = AtlasUtils.GetSpriteName(transferReason, false);
+
+            // the bar is rotated by 90 degrees, so its width is the height on screen
+            buffer.name = id + "Buffer";
+            buffer.size = new Vector2(height, width);
+            buffer.relativePosition = new Vector3((width - height) / 2f, (height - width) / 2f);
+
+            lbl.name = "Storage" + id + "Label";
+            lbl.autoSize = false;
             lbl.wordWrap = true;
             lbl.textAlignment = UIHorizontalAlignment.Center;
+            lbl.size = new Vector2(width, 28f);
+            lbl.relativePosition = new Vector3(0f, 35f);
+            UILabelUtils.SetFittedText(lbl, label, 0.7f, width - 2f, 28f);
 
             return box;
         }

@@ -17,14 +17,6 @@ namespace IndustriesMeetsSunsetHarbor.UI
     {
         private UIPanel m_mainPanel;
 
-        private UISprite m_deliveryMealsType1BigArrow;
-
-        private UISprite m_deliveryMealsType2BigArrow;
-
-        private UISprite m_deliveryMealsType3BigArrow;
-
-        private UISprite m_deliveryMealsType4BigArrow;
-
         private UILabel m_status;
 
         private UIButton m_RebuildButton;
@@ -39,22 +31,6 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         private int m_inputResourceCount;
 
-        private UILabel m_deliveryMealsType1Label;
-
-        private UILabel m_deliveryMealsType2Label;
-
-        private UILabel m_deliveryMealsType3Label;
-
-        private UILabel m_deliveryMealsType4Label;
-
-        private UIProgressBar m_deliveryMealsType1Buffer;
-
-        private UIProgressBar m_deliveryMealsType2Buffer;
-
-        private UIProgressBar m_deliveryMealsType3Buffer;
-
-        private UIProgressBar m_deliveryMealsType4Buffer;
-
         private UILabel m_workplaces;
 
         private UILabel m_generatedInfo;
@@ -62,14 +38,6 @@ namespace IndustriesMeetsSunsetHarbor.UI
         private bool m_IsRelocating;
 
         private UIButton m_MoveButton;
-
-        private UIPanel m_deliveryMealsType1Capacity;
-
-        private UIPanel m_deliveryMealsType2Capacity;
-
-        private UIPanel m_deliveryMealsType3Capacity;
-
-        private UIPanel m_deliveryMealsType4Capacity;
 
         private UILabel m_Upkeep;
 
@@ -83,17 +51,38 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         private UIComponent m_MovingPanel;
 
-        private UISprite m_deliveryMealsType1Sprite;
-
-        private UISprite m_deliveryMealsType2Sprite;
-
-        private UISprite m_deliveryMealsType3Sprite;
-
-        private UISprite m_deliveryMealsType4Sprite;
-
         private UILabel m_productionBarLabel;
 
         private List<string> items;
+
+        private readonly List<Dish> m_dishes = [];
+
+        // one dish, with the meals to eat here on the left half and the meals for delivery on the right half
+        private class Dish
+        {
+            public UIPanel m_box;
+            public UISprite m_arrow;
+            public UILabel m_label;
+            public UIProgressBar m_sitDownBuffer;
+            public UIProgressBar m_deliveryBuffer;
+        }
+
+        // an input slot is 122 wide with a 10 gap after it
+        private const float INPUT_SLOT_WIDTH = 132f;
+
+        private const float INPUT_SIDE_MARGINS = 52f;
+
+        private const float DISH_WIDTH = 122f;
+
+        private const float DISH_GAP = 14f;
+
+        private const float DISH_HEIGHT = 64f;
+
+        // two lines of text under the icon
+        private const float NAME_HEIGHT = 33f;
+
+        // four dishes with the same margins as the inputs
+        private const float MIN_PANEL_WIDTH = 4 * DISH_WIDTH + 3 * DISH_GAP + INPUT_SIDE_MARGINS;
 
         public UIComponent MovingPanel
         {
@@ -135,80 +124,21 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_generatedInfo = Find<UILabel>("LabelInfo");
             m_horizontalLine = Find<UIPanel>("HorizontalLinePanel");
             m_inputContainer = Find<UIPanel>("LayoutPanel");
+            // the panel is a copy of the unique factory panel, which can still hold its sample input slot
+            var sampleInput = m_inputContainer.Find<UIPanel>("UniqueFactoryInputResource");
+            if (sampleInput != null)
+            {
+                m_inputContainer.RemoveUIComponent(sampleInput);
+                Destroy(sampleInput.gameObject);
+            }
             m_inputs = new UITemplateList<UIPanel>(m_inputContainer, "UniqueFactoryInputResource");
 
-            m_deliveryMealsType1Capacity = Find<UIPanel>("ProductStorage");
-            m_deliveryMealsType1BigArrow = Find<UISprite>("Big Arrow");
-            m_deliveryMealsType1Label = Find<UILabel>("ProductLabel");
-            m_deliveryMealsType1Buffer = Find<UIProgressBar>("ProductBuffer");
-            m_deliveryMealsType1Sprite = Find<UISprite>("LuxuryProductIcon");
-            m_deliveryMealsType1BigArrow.anchor = UIAnchorStyle.None;
-            m_deliveryMealsType1Capacity.anchor = UIAnchorStyle.None;
-            m_deliveryMealsType1BigArrow.relativePosition = new Vector3(155f, 200f);
-            m_deliveryMealsType1Capacity.relativePosition = new Vector3(100f, 255f);
+            SetupDishes();
 
             Find<UIButton>("Close").eventClick += delegate (UIComponent c, UIMouseEventParameter r)
             {
                 Hide();
             };
-
-            var Diagram = Find<UIPanel>("Diagram");
-
-            GameObject BigArrow2 = Instantiate(m_deliveryMealsType1BigArrow.gameObject, Diagram.transform);
-            GameObject BigArrow3 = Instantiate(m_deliveryMealsType1BigArrow.gameObject, Diagram.transform);
-            GameObject BigArrow4 = Instantiate(m_deliveryMealsType1BigArrow.gameObject, Diagram.transform);
-
-            GameObject ProductStorage2 = Instantiate(m_deliveryMealsType1Capacity.gameObject, Diagram.transform);
-            GameObject ProductStorage3 = Instantiate(m_deliveryMealsType1Capacity.gameObject, Diagram.transform);
-            GameObject ProductStorage4 = Instantiate(m_deliveryMealsType1Capacity.gameObject, Diagram.transform);
-
-            var ProductLabel2 = ProductStorage2.transform.Find("ProductLabel");
-            var ProductLabel3 = ProductStorage3.transform.Find("ProductLabel");
-            var ProductLabel4 = ProductStorage4.transform.Find("ProductLabel");
-
-            var ProductBuffer2 = ProductStorage2.transform.Find("ProductBuffer");
-            var ProductBuffer3 = ProductStorage3.transform.Find("ProductBuffer");
-            var ProductBuffer4 = ProductStorage4.transform.Find("ProductBuffer");
-
-            var LuxuryProductIcon2 = ProductStorage2.transform.Find("LuxuryProductIcon");
-            var LuxuryProductIcon3 = ProductStorage3.transform.Find("LuxuryProductIcon");
-            var LuxuryProductIcon4 = ProductStorage4.transform.Find("LuxuryProductIcon");
-
-            m_deliveryMealsType2Capacity = ProductStorage2.GetComponent<UIPanel>();
-            m_deliveryMealsType3Capacity = ProductStorage3.GetComponent<UIPanel>();
-            m_deliveryMealsType4Capacity = ProductStorage4.GetComponent<UIPanel>();
-
-            m_deliveryMealsType2BigArrow = BigArrow2.GetComponent<UISprite>();
-            m_deliveryMealsType3BigArrow = BigArrow3.GetComponent<UISprite>();
-            m_deliveryMealsType4BigArrow = BigArrow4.GetComponent<UISprite>();
-  
-            m_deliveryMealsType2Label = ProductLabel2.GetComponent<UILabel>();
-            m_deliveryMealsType3Label = ProductLabel3.GetComponent<UILabel>();
-            m_deliveryMealsType4Label = ProductLabel4.GetComponent<UILabel>();
-
-            m_deliveryMealsType2Buffer = ProductBuffer2.GetComponent<UIProgressBar>();
-            m_deliveryMealsType3Buffer = ProductBuffer3.GetComponent<UIProgressBar>();
-            m_deliveryMealsType4Buffer = ProductBuffer4.GetComponent<UIProgressBar>();
-
-            m_deliveryMealsType2Sprite = LuxuryProductIcon2.GetComponent<UISprite>();
-            m_deliveryMealsType3Sprite = LuxuryProductIcon3.GetComponent<UISprite>();
-            m_deliveryMealsType4Sprite = LuxuryProductIcon4.GetComponent<UISprite>();
-
-            m_deliveryMealsType2BigArrow.anchor = UIAnchorStyle.None;
-            m_deliveryMealsType3BigArrow.anchor = UIAnchorStyle.None;
-            m_deliveryMealsType4BigArrow.anchor = UIAnchorStyle.None;
-
-            m_deliveryMealsType2Capacity.anchor = UIAnchorStyle.None;
-            m_deliveryMealsType3Capacity.anchor = UIAnchorStyle.None;
-            m_deliveryMealsType4Capacity.anchor = UIAnchorStyle.None;
-
-            m_deliveryMealsType2BigArrow.relativePosition = new Vector3(305f, 200f);
-            m_deliveryMealsType3BigArrow.relativePosition = new Vector3(455f, 200f);
-            m_deliveryMealsType4BigArrow.relativePosition = new Vector3(605f, 200f);
-            
-            m_deliveryMealsType2Capacity.relativePosition = new Vector3(250f, 255f);
-            m_deliveryMealsType3Capacity.relativePosition = new Vector3(400f, 255f);
-            m_deliveryMealsType4Capacity.relativePosition = new Vector3(550f, 255f);
 
             m_workplaces = Find<UILabel>("LabelWorkplaces");
             m_MoveButton = Find<UIButton>("RelocateAction");
@@ -230,35 +160,26 @@ namespace IndustriesMeetsSunsetHarbor.UI
         {
             base.OnSetTarget();
             RestaurantAI restaurantAI = Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building].Info.m_buildingAI as RestaurantAI;
+            items.Clear();
             m_inputResourceCount = GetInputResourceCount(ref items, restaurantAI);
             m_inputs.SetItemCount(m_inputResourceCount);
-            m_deliveryMealsType1Buffer.progressColor = IndustryWorldInfoPanel.instance.GetResourceColor((TransferManager.TransferReason)restaurantAI.m_outputResource1);
-            m_deliveryMealsType2Buffer.progressColor = IndustryWorldInfoPanel.instance.GetResourceColor((TransferManager.TransferReason)restaurantAI.m_outputResource1);
-            m_deliveryMealsType3Buffer.progressColor = IndustryWorldInfoPanel.instance.GetResourceColor((TransferManager.TransferReason)restaurantAI.m_outputResource1);
-            m_deliveryMealsType4Buffer.progressColor = IndustryWorldInfoPanel.instance.GetResourceColor((TransferManager.TransferReason)restaurantAI.m_outputResource1);
+            for (int i = 0; i < m_dishes.Count; i++)
+            {
+                m_dishes[i].m_sitDownBuffer.progressColor = Managers.ResourceColors.Get((TransferManager.TransferReason)restaurantAI.m_outputResource2);
+                m_dishes[i].m_deliveryBuffer.progressColor = Managers.ResourceColors.Get((TransferManager.TransferReason)restaurantAI.m_outputResource1);
+                UILabelUtils.SetFittedText(m_dishes[i].m_label, restaurantAI.m_mealNames[i], 0.8125f, DISH_WIDTH, NAME_HEIGHT);
+            }
             for (int i = 0; i < m_inputResourceCount; i++)
             {
                 UILabel uILabel = m_inputs.items[i].Find<UILabel>("ResourceLabel");
                 UISprite uISprite = m_inputs.items[i].Find<UISprite>("ResourceIcon");
-                uILabel.text = GetInputResourceName(ref items, i);
+                UILabelUtils.SetFittedText(uILabel, GetInputResourceName(ref items, i), 0.8125f, 122f, NAME_HEIGHT);
                 var atlas = GetInputResourceAtlas(ref items, i);
                 if(atlas != null)
                 {
                     uISprite.atlas = atlas;
                 }
                 uISprite.spriteName = GetInputResourceSpriteName(ref items, i);
-            }
-            for (int i = 0; i < 2; i++)
-            {
-                UILabel uILabel = m_inputs.items[i].Find<UILabel>("ResourceLabel");
-                UISprite uISprite = m_inputs.items[i].Find<UISprite>("ResourceIcon");
-                uILabel.text = GetOutputResourceName(ref items, i);
-                var atlas = TransferManagerExtended.Util.TextureUtils.GetAtlas("IndustriesMeetsSunsetHarborAtlas");
-                if (atlas != null)
-                {
-                    uISprite.atlas = atlas;
-                }
-                uISprite.spriteName = GetOutputResourceSpriteName(ref items, i);
             }
         }
 
@@ -342,42 +263,24 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_Upkeep.text = LocaleFormatter.FormatUpkeep(restaurantAI.GetResourceRate(buildingId, ref building, EconomyManager.Resource.Maintenance), isDistanceBased: false);
             m_status.text = restaurantAI.GetLocalizedStatus(buildingId, ref building);
             var custom_buffers = CustomBuffersManager.GetCustomBuffer(buildingId);
-            m_deliveryMealsType1Buffer.value = IndustryWorldInfoPanel.SafelyNormalize(custom_buffers.m_mealsDelivery[0], restaurantAI.m_outputDeliveryMealsCount);
-            m_deliveryMealsType1Capacity.tooltip = custom_buffers.m_mealsDelivery[0] + " " + restaurantAI.m_mealNames[0] + " Meals are ready for delivery";
-            m_deliveryMealsType1Label.text = restaurantAI.m_mealNames[0];
-            m_deliveryMealsType1Sprite.atlas = TextureUtils.GetAtlas("MealsAtlas");
-            m_deliveryMealsType1Sprite.spriteName = "OrderedMeals";
-
-            m_deliveryMealsType2Buffer.value = IndustryWorldInfoPanel.SafelyNormalize(custom_buffers.m_mealsDelivery[1], restaurantAI.m_outputDeliveryMealsCount);
-            m_deliveryMealsType2Capacity.tooltip = custom_buffers.m_mealsDelivery[1] + " " + restaurantAI.m_mealNames[1] + " Meals are ready for delivery";
-            m_deliveryMealsType2Label.text = restaurantAI.m_mealNames[1];
-            m_deliveryMealsType2Sprite.atlas = TextureUtils.GetAtlas("MealsAtlas");
-            m_deliveryMealsType2Sprite.spriteName = "OrderedMeals";
-
-            m_deliveryMealsType3Buffer.value = IndustryWorldInfoPanel.SafelyNormalize(custom_buffers.m_mealsDelivery[2], restaurantAI.m_outputDeliveryMealsCount);
-            m_deliveryMealsType3Capacity.tooltip = custom_buffers.m_mealsDelivery[2] + " " + restaurantAI.m_mealNames[2] + " Meals are ready for delivery";
-            m_deliveryMealsType3Label.text = restaurantAI.m_mealNames[2];
-            m_deliveryMealsType3Sprite.atlas = TextureUtils.GetAtlas("MealsAtlas");
-            m_deliveryMealsType3Sprite.spriteName = "OrderedMeals";
-
-            m_deliveryMealsType4Buffer.value = IndustryWorldInfoPanel.SafelyNormalize(custom_buffers.m_mealsDelivery[3], restaurantAI.m_outputDeliveryMealsCount);
-            m_deliveryMealsType4Capacity.tooltip = custom_buffers.m_mealsDelivery[3] + " " + restaurantAI.m_mealNames[3] + " Meals are ready for delivery";
-            m_deliveryMealsType4Label.text = restaurantAI.m_mealNames[3];
-            m_deliveryMealsType4Sprite.atlas = TextureUtils.GetAtlas("MealsAtlas");
-            m_deliveryMealsType4Sprite.spriteName = "OrderedMeals";
+            for (int i = 0; i < m_dishes.Count; i++)
+            {
+                float sitDown = custom_buffers.m_mealsSitDown[i];
+                float delivery = custom_buffers.m_mealsDelivery[i];
+                m_dishes[i].m_sitDownBuffer.value = IndustryWorldInfoPanel.SafelyNormalize(sitDown, restaurantAI.m_outputMealsCount);
+                m_dishes[i].m_sitDownBuffer.tooltip = sitDown + " " + restaurantAI.m_mealNames[i] + " Meals are ready to eat here";
+                m_dishes[i].m_deliveryBuffer.value = IndustryWorldInfoPanel.SafelyNormalize(delivery, restaurantAI.m_outputDeliveryMealsCount);
+                m_dishes[i].m_deliveryBuffer.tooltip = delivery + " " + restaurantAI.m_mealNames[i] + " Meals are ready for delivery";
+            }
 
             m_horizontalLine.width = m_inputContainer.width;
             if(m_mainPanel != null)
             {
-                if(m_inputResourceCount > 4)
-                {
-                     m_mainPanel.width = m_inputContainer.width + 22;
-                }
-                else
-                {
-                    m_mainPanel.width = 540;
-                }
+                m_mainPanel.width = Mathf.Max(MIN_PANEL_WIDTH, m_inputResourceCount * INPUT_SLOT_WIDTH + INPUT_SIDE_MARGINS);
+                // the status text is anchored to the right side of this row, which does not grow by itself
+                m_status.parent.width = m_mainPanel.width - 19f;
             }
+            PlaceDishes();
             for (int i = 0; i < m_inputResourceCount; i++)
             {
                 UIProgressBar uIProgressBar = m_inputs.items[i].Find<UIProgressBar>("ResourceBuffer");
@@ -386,7 +289,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 var formatResourceWithUnit = FormatResourceWithUnit((uint)capacity);
                 string text = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), FormatResource, formatResourceWithUnit);
                 var inputResource = GetInputResource(ref items, i);
-                uIProgressBar.progressColor = IndustryWorldInfoPanel.instance.GetResourceColor((TransferManager.TransferReason)inputResource);
+                uIProgressBar.progressColor = Managers.ResourceColors.Get((TransferManager.TransferReason)inputResource);
                 uIProgressBar.tooltip = text + Environment.NewLine + Environment.NewLine + StringUtils.SafeFormat(Locale.Get("RESOURCEDESCRIPTION", inputResource.ToString()));
             }
             m_workplaces.text = StringUtils.SafeFormat(Locale.Get("UNIQUEFACTORYPANEL_WORKPLACES"), (restaurantAI.m_workPlaceCount0 + restaurantAI.m_workPlaceCount1 + restaurantAI.m_workPlaceCount2 + restaurantAI.m_workPlaceCount3).ToString());
@@ -422,6 +325,71 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_productionValue.text = "EARNINGS";
             m_productionValue.tooltip = "Restaurant Earnings per week";
             m_productionBarLabel.text = "Dishes:";
+        }
+
+        private void SetupDishes()
+        {
+            const float half = DISH_WIDTH / 2f;
+            var diagram = Find<UIPanel>("Diagram");
+            var box = Find<UIPanel>("ProductStorage");
+            var arrow = Find<UISprite>("Big Arrow");
+            box.anchor = UIAnchorStyle.None;
+            arrow.anchor = UIAnchorStyle.None;
+
+            // turn the one product box into a dish with two halves, then copy it for the other dishes
+            var sitDownIcon = box.Find<UISprite>("LuxuryProductIcon");
+            var sitDownBuffer = box.Find<UIProgressBar>("ProductBuffer");
+            var deliveryIcon = Instantiate(sitDownIcon.gameObject, box.transform, false).GetComponent<UISprite>();
+            var deliveryBuffer = Instantiate(sitDownBuffer.gameObject, box.transform, false).GetComponent<UIProgressBar>();
+            SetupHalf(sitDownIcon, sitDownBuffer, "Meals", 0f, half);
+            SetupHalf(deliveryIcon, deliveryBuffer, "OrderedMeals", half, half);
+
+            m_dishes.Clear();
+            for (int i = 0; i < 4; i++)
+            {
+                var dishBox = i == 0 ? box : Instantiate(box.gameObject, diagram.transform, false).GetComponent<UIPanel>();
+                var dishArrow = i == 0 ? arrow : Instantiate(arrow.gameObject, diagram.transform, false).GetComponent<UISprite>();
+                m_dishes.Add(new Dish
+                {
+                    m_box = dishBox,
+                    m_arrow = dishArrow,
+                    m_label = dishBox.transform.Find("ProductLabel").GetComponent<UILabel>(),
+                    m_sitDownBuffer = dishBox.transform.Find("MealsBuffer").GetComponent<UIProgressBar>(),
+                    m_deliveryBuffer = dishBox.transform.Find("OrderedMealsBuffer").GetComponent<UIProgressBar>()
+                });
+            }
+            foreach (var dish in m_dishes)
+            {
+                // the name goes over both halves
+                dish.m_label.BringToFront();
+            }
+        }
+
+        private static void SetupHalf(UISprite icon, UIProgressBar buffer, string spriteName, float x, float width)
+        {
+            icon.name = spriteName + "Icon";
+            icon.anchor = UIAnchorStyle.None;
+            icon.atlas = TextureUtils.GetAtlas("MealsAtlas");
+            icon.spriteName = spriteName;
+            icon.relativePosition = new Vector3(x + (width - icon.width) / 2f, 3f);
+
+            // the bar is rotated by 90 degrees, so its width is the height on screen
+            buffer.name = spriteName + "Buffer";
+            buffer.anchor = UIAnchorStyle.None;
+            buffer.size = new Vector2(DISH_HEIGHT, width);
+            buffer.relativePosition = new Vector3(x + (width - DISH_HEIGHT) / 2f, (DISH_HEIGHT - width) / 2f);
+        }
+
+        private void PlaceDishes()
+        {
+            float totalWidth = m_dishes.Count * DISH_WIDTH + (m_dishes.Count - 1) * DISH_GAP;
+            float x = (Find<UIPanel>("Diagram").width - totalWidth) / 2f;
+            foreach (var dish in m_dishes)
+            {
+                dish.m_box.relativePosition = new Vector3(x, 255f);
+                dish.m_arrow.relativePosition = new Vector3(x + (DISH_WIDTH - dish.m_arrow.width) / 2f, 200f);
+                x += DISH_WIDTH + DISH_GAP;
+            }
         }
 
         private float GetInputBufferProgress(ref List<string> items, int resourceIndex, out float amount, out float capacity)
@@ -470,79 +438,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         private string GetInputResourceName(ref List<string> items, int resourceIndex)
         {
-            RestaurantAI restaurantAI = Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building].Info.m_buildingAI as RestaurantAI;
-            string key = "N/A";
-            switch (items[resourceIndex])
-            {
-                case "m_inputResource1":
-                    key = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(restaurantAI.m_inputResource1);
-                    if (restaurantAI.m_inputResource1 >= CustomTransferReason.Reason.MealsDeliveryLow)
-                    {
-                        return key;
-                    }
-                    break;
-                case "m_inputResource2":
-                    key = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(restaurantAI.m_inputResource2);
-                    if (restaurantAI.m_inputResource1 >= CustomTransferReason.Reason.MealsDeliveryLow)
-                    {
-                        return key;
-                    }
-                    break;
-                case "m_inputResource3":
-                    key = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(restaurantAI.m_inputResource3);
-                    if (restaurantAI.m_inputResource1 >= CustomTransferReason.Reason.MealsDeliveryLow)
-                    {
-                        return key;
-                    }
-                    break;
-                case "m_inputResource4":
-                    key = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(restaurantAI.m_inputResource4);
-                    if (restaurantAI.m_inputResource1 >= CustomTransferReason.Reason.MealsDeliveryLow)
-                    {
-                        return key;
-                    }
-                    break;
-                case "m_inputResource5":
-                    key = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(restaurantAI.m_inputResource5);
-                    if (restaurantAI.m_inputResource1 >= CustomTransferReason.Reason.MealsDeliveryLow)
-                    {
-                        return key;
-                    }
-                    break;
-                case "m_inputResource6":
-                    key = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(restaurantAI.m_inputResource6);
-                    if (restaurantAI.m_inputResource1 >= CustomTransferReason.Reason.MealsDeliveryLow)
-                    {
-                        return key;
-                    }
-                    break;
-                case "m_inputResource7":
-                    key = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(restaurantAI.m_inputResource7);
-                    if (restaurantAI.m_inputResource1 >= CustomTransferReason.Reason.MealsDeliveryLow)
-                    {
-                        return key;
-                    }
-                    break;
-                case "m_inputResource8":
-                    key = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(restaurantAI.m_inputResource8);
-                    if (restaurantAI.m_inputResource1 >= CustomTransferReason.Reason.MealsDeliveryLow)
-                    {
-                        return key;
-                    }
-                    break;
-            }
-            return Locale.Get("WAREHOUSEPANEL_RESOURCE", key);          
-        }
-
-        private string GetOutputResourceName(ref List<string> items, int resourceIndex)
-        {
-            RestaurantAI restaurantAI = Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building].Info.m_buildingAI as RestaurantAI;
-            return items[resourceIndex] switch
-            {
-                "m_outputResource1" => TransferManagerExtended.Util.AtlasUtils.GetSpriteName(restaurantAI.m_outputResource1),
-                "m_outputResource2" => TransferManagerExtended.Util.AtlasUtils.GetSpriteName(restaurantAI.m_outputResource2),
-                _ => null,
-            };
+            return UILabelUtils.GetResourceName(GetInputResource(ref items, resourceIndex));
         }
 
         private UITextureAtlas GetInputResourceAtlas(ref List<string> items, int resourceIndex)
@@ -552,7 +448,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             {
                 if(reason >= CustomTransferReason.Reason.MealsDeliveryLow)
                 {
-                    return TransferManagerExtended.Util.TextureUtils.GetAtlas("IndustriesMeetsSunsetHarborAtlas");
+                    return TextureUtils.GetAtlas("IndustriesMeetsSunsetHarborAtlas");
                 }
             }
             return UITextures.InGameAtlas;
@@ -562,16 +458,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
         {
             return items[resourceIndex] switch
             {
-                "m_inputResource1" or "m_inputResource2" or "m_inputResource3" or "m_inputResource4" or "m_inputResource5" or "m_inputResource6" or "m_inputResource7" or "m_inputResource8" => TransferManagerExtended.Util.AtlasUtils.GetSpriteName((CustomTransferReason.Reason)GetInputResource(ref items, resourceIndex)),
-                _ => null,
-            };
-        }
-
-        private string GetOutputResourceSpriteName(ref List<string> items, int resourceIndex)
-        {
-            return items[resourceIndex] switch
-            {
-                "m_outputResource1" or "m_outputResource2" => TransferManagerExtended.Util.AtlasUtils.GetSpriteName(GetInputResource(ref items, resourceIndex)),
+                "m_inputResource1" or "m_inputResource2" or "m_inputResource3" or "m_inputResource4" or "m_inputResource5" or "m_inputResource6" or "m_inputResource7" or "m_inputResource8" => AtlasUtils.GetSpriteName((CustomTransferReason.Reason)GetInputResource(ref items, resourceIndex)),
                 _ => null,
             };
         }

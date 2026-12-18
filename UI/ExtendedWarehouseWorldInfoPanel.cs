@@ -8,6 +8,7 @@ using ICities;
 using IndustriesMeetsSunsetHarbor.Managers;
 using TransferManagerCore;
 using UnityEngine;
+using IndustriesMeetsSunsetHarbor.Utils;
 
 namespace IndustriesMeetsSunsetHarbor.UI
 {
@@ -103,6 +104,8 @@ namespace IndustriesMeetsSunsetHarbor.UI
         private UILabel m_resourceDescription;
 
         private UISprite m_resourceSprite;
+
+        private string m_resourceName;
 
         private TransferManager.TransferReason[] m_selectedTransferReasons;
 
@@ -355,10 +358,10 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_qualityLabelMed.relativePosition = new Vector3(0f, 55f);
             m_qualityLabelLow.relativePosition = new Vector3(55f, 55f);
 
-            m_qualityLabel.textColor = new Color32(255, 255, 255, 0);
-            m_qualityLabelHigh.textColor = new Color32(255, 255, 255, 0);
-            m_qualityLabelMed.textColor = new Color32(255, 255, 255, 0);
-            m_qualityLabelLow.textColor = new Color32(255, 255, 255, 0);
+            m_qualityLabel.textColor = new Color32(255, 255, 255, 255);
+            m_qualityLabelHigh.textColor = new Color32(255, 255, 255, 255);
+            m_qualityLabelMed.textColor = new Color32(255, 255, 255, 255);
+            m_qualityLabelLow.textColor = new Color32(255, 255, 255, 255);
 
             m_qualityLabel.text = "Quality";
             m_qualityLabelHigh.text = "High\n★★★";
@@ -431,34 +434,30 @@ namespace IndustriesMeetsSunsetHarbor.UI
         private void OnDropdownResourceChanged(UIComponent component, int index)
         {
             WarehouseAI ai = Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building].Info.m_buildingAI as WarehouseAI;
+            ushort building = m_InstanceID.Building;
+            TransferManager.TransferReason reason = m_selectedTransferReasons[index];
             Singleton<SimulationManager>.instance.AddAction(delegate
             {
-                ai.SetTransferReason(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building], m_selectedTransferReasons[index]);
-                if (IsUniqueMaterialType(m_selectedTransferReasons[index]))
-                {
-                    m_resourceProgressBar.Hide();
-                    m_qualityProgressBarHigh.Show();
-                    m_qualityProgressBarMed.Show();
-                    m_qualityProgressBarLow.Show();
-                    m_qualityLabel.opacity = 1f;
-                    m_qualityLabelHigh.opacity = 1f;
-                    m_qualityLabelMed.opacity = 1f;
-                    m_qualityLabelLow.opacity = 1f;
-                    m_resourceLabel.relativePosition = new Vector3(0f, -15f);
-                }
-                else
-                {
-                    m_resourceProgressBar.Show();
-                    m_qualityProgressBarHigh.Hide();
-                    m_qualityProgressBarMed.Hide();
-                    m_qualityProgressBarLow.Hide();
-                    m_qualityLabel.opacity = 0f;
-                    m_qualityLabelHigh.opacity = 0f;
-                    m_qualityLabelMed.opacity = 0f;
-                    m_qualityLabelLow.opacity = 0f;
-                    m_resourceLabel.relativePosition = new Vector3(0f, 60f);
-                }
+                ai.SetTransferReason(building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[building], reason);
             });
+        }
+
+        // resources with a quality have three bars in place of the one storage bar
+        private void ShowQuality(bool visible)
+        {
+            m_resourceProgressBar.isVisible = !visible;
+            m_qualityProgressBarHigh.isVisible = visible;
+            m_qualityProgressBarMed.isVisible = visible;
+            m_qualityProgressBarLow.isVisible = visible;
+            float opacity = visible ? 1f : 0f;
+            m_qualityLabel.opacity = opacity;
+            m_qualityLabelHigh.opacity = opacity;
+            m_qualityLabelMed.opacity = opacity;
+            m_qualityLabelLow.opacity = opacity;
+            // the name stands above the three bars, with the icon beside it
+            m_resourceLabel.width = visible ? m_buffer.width - 30f : m_buffer.width;
+            m_resourceLabel.relativePosition = visible ? new Vector3(30f, -22f) : new Vector3(0f, 60f);
+            m_resourceSprite.relativePosition = visible ? new Vector3(0f, -30f) : new Vector3(73f, 22f);
         }
 
         private void RefreshDropdownLists()
@@ -555,12 +554,12 @@ namespace IndustriesMeetsSunsetHarbor.UI
             int num = building2.m_customBuffer1 * 100;
             TransferManager.TransferReason transferReason = warehouseAI.GetTransferReason(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
             TransferManager.TransferReason actualTransferReason = warehouseAI.GetActualTransferReason(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
-            m_resourceLabel.text = Locale.Get("WAREHOUSEPANEL_RESOURCE", actualTransferReason.ToString());
+            string resourceName = Locale.Get("WAREHOUSEPANEL_RESOURCE", actualTransferReason.ToString());
             m_emptyingOldResource.isVisible = transferReason != actualTransferReason;
             m_resourceDescription.isVisible = transferReason != TransferManager.TransferReason.None;
             m_resourceDescription.text = GenerateResourceDescription(transferReason, isForWarehousePanel: true);
             m_resourceSprite.atlas = GetResourceAtlas(actualTransferReason);
-            m_resourceSprite.spriteName = TransferManagerExtended.Util.AtlasUtils.GetSpriteName((CustomTransferReason.Reason)actualTransferReason);
+            m_resourceSprite.spriteName = AtlasUtils.GetSpriteName((CustomTransferReason.Reason)actualTransferReason);
             string text = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), IndustryWorldInfoPanel.FormatResource((uint)num), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)warehouseAI.m_storageCapacity, actualTransferReason));
             m_buffer.tooltip = text;
             m_capacityLabel.text = text;
@@ -569,17 +568,22 @@ namespace IndustriesMeetsSunsetHarbor.UI
             {
                 UpdateWorkers(warehouseAI, ref instance.m_buildings.m_buffer[building]);
             }
-            if(IsUniqueMaterialType(actualTransferReason))
+            bool hasQuality = IsUniqueMaterialType(actualTransferReason);
+            ShowQuality(hasQuality);
+            if (resourceName != m_resourceName)
+            {
+                m_resourceName = resourceName;
+                UILabelUtils.SetFittedText(m_resourceLabel, resourceName, 0.8125f, m_resourceLabel.width, 18f);
+            }
+            if (hasQuality)
             {
                 // In your warehouse panel refresh:
                 var custom_buffers = CustomBuffersManager.GetCustomBuffer(building);
 
                 var qualityBuckets = custom_buffers.GetQualityBuckets(actualTransferReason);
-                int high = qualityBuckets[0];
+                int high = qualityBuckets[2]; // 0 is low, 2 is high
                 int med = qualityBuckets[1];
-                int low = qualityBuckets[2];
-
-                m_resourceLabel.relativePosition = new Vector3(0f, -15f);
+                int low = qualityBuckets[0];
 
                 m_qualityProgressBarHigh.value = high / (float)warehouseAI.m_storageCapacity;
                 m_qualityProgressBarHigh.progressColor = new Color32(255, 215, 0, 255); // Gold
@@ -593,7 +597,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             else
             {
                 m_resourceProgressBar.value = num / (float)warehouseAI.m_storageCapacity;
-                m_resourceProgressBar.progressColor = IndustryWorldInfoPanel.instance.GetResourceColor(actualTransferReason);
+                m_resourceProgressBar.progressColor = Managers.ResourceColors.Get(actualTransferReason);
             }
         }
 
@@ -703,7 +707,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             if (IsUnlocked(UnlockManager.Feature.Economy))
             {
                 mainToolbar.ShowEconomyPanel(1);
-                Hide<WarehouseWorldInfoPanel>();
+                Hide<ExtendedWarehouseWorldInfoPanel>();
             }
         }
 
@@ -756,7 +760,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
         public void TempShow(Vector3 worldPosition, InstanceID instanceID)
         {
             MovingPanel.Hide();
-            Show<WarehouseWorldInfoPanel>(worldPosition, instanceID);
+            Show<ExtendedWarehouseWorldInfoPanel>(worldPosition, instanceID);
             ValueAnimator.Animate("Relocating", delegate (float val)
             {
                 component.opacity = val;
@@ -980,7 +984,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             {
                 if ((CustomTransferReason.Reason)reason >= CustomTransferReason.Reason.MealsDeliveryLow)
                 {
-                    return TransferManagerExtended.Util.TextureUtils.GetAtlas("IndustriesMeetsSunsetHarborAtlas");
+                    return TextureUtils.GetAtlas("IndustriesMeetsSunsetHarborAtlas");
                 }
             }
             return UITextures.InGameAtlas;
