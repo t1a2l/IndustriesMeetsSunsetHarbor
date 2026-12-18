@@ -401,7 +401,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                         {
                             if (num30 == num29)
                             {
-                                int num42 = (num30 * IndustryBuildingAI.GetResourcePrice(__instance.m_outputResource) + 50) / 100;
+                                int num42 = (num30 * TransferManagerUtils.GetResourcePrice((CustomTransferReason.Reason)__instance.m_outputResource) + 50) / 100;
                                 if ((instance.m_districts.m_buffer[district].m_cityPlanningPolicies & DistrictPolicies.CityPlanning.SustainableFishing) != DistrictPolicies.CityPlanning.None)
                                 {
                                     num42 = (num42 * 105 + 99) / 100;

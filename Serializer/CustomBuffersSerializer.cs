@@ -76,6 +76,12 @@ namespace IndustriesMeetsSunsetHarbor.Serializer
                         m_qualityBuckets = []
                     };
 
+                    // a city saved before a resource was added has a shorter array
+                    if (new_strcut.m_volumes.Length < CustomBuffersManager.RESOURCE_COUNT)
+                    {
+                        Array.Resize(ref new_strcut.m_volumes, CustomBuffersManager.RESOURCE_COUNT);
+                    }
+
                     int qualityBucketsCount = StorageData.ReadInt32(Data, ref iIndex);
 
                     for (int j = 0; j < qualityBucketsCount; j++)

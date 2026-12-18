@@ -7,7 +7,7 @@ namespace IndustriesMeetsSunsetHarbor.Managers
     {
         public static Dictionary<ushort, CustomBuffer> CustomBuffers;
 
-        public const int RESOURCE_COUNT = 56;
+        public const int RESOURCE_COUNT = 61;
 
         public struct CustomBuffer
         {
@@ -124,6 +124,7 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             CustomBuffers.Remove(buildingID);
         }
 
+        // In the order of the material ids. The places are saved with the city, so once the mod is released only add new ones at the end.
         public static int GetIndex(int materialId)
         {
             return materialId switch
@@ -137,7 +138,7 @@ namespace IndustriesMeetsSunsetHarbor.Managers
                 31 => 6, // Petrol
                 32 => 7, // Food
                 37 => 8, // Lumber
-                97 => 9, // AnimalProducts
+                97 => 9, // AnimalProducts (RedMeat)
                 98 => 10, // Flours
                 99 => 11, // Paper
                 100 => 12, // PlanedTimber
@@ -162,28 +163,33 @@ namespace IndustriesMeetsSunsetHarbor.Managers
                 165 => 31, // Vegetables
                 166 => 32, // Wool
                 167 => 33, // Cotton
-                172 => 34, // ProcessedVegetableOil
-                173 => 35, // LiquidConcentrates
-                174 => 36, // FishMeal
-                175 => 37, // FishOil
-                176 => 38, // ChemicalProducts
-                177 => 39, // Leather
-                178 => 40, // FoodProducts
-                179 => 41, // BeverageProducts
-                180 => 42, // BakedGoods
-                181 => 43, // CannedFish
-                182 => 44, // Furnitures
-                183 => 45, // ElectronicProducts
-                184 => 46, // IndustrialSteel
-                185 => 47, // Tupperware
-                186 => 48, // Toys
-                187 => 49, // PrintedProducts
-                188 => 50, // TissuePaper
-                189 => 51, // Cloths
-                190 => 52, // PetroleumProducts
-                191 => 53, // Cars
-                192 => 54, // Footwear
-                193 => 55, // HouseParts
+                168 => 34, // Cows
+                169 => 35, // HighlandCows
+                170 => 36, // Sheep
+                171 => 37, // Pigs
+                172 => 38, // ProcessedVegetableOil
+                173 => 39, // LiquidConcentrates
+                174 => 40, // FishMeal
+                175 => 41, // FishOil
+                176 => 42, // ChemicalProducts
+                177 => 43, // Leather
+                178 => 44, // FoodProducts
+                179 => 45, // BeverageProducts
+                180 => 46, // BakedGoods
+                181 => 47, // CannedFish
+                182 => 48, // Furnitures
+                183 => 49, // ElectronicProducts
+                184 => 50, // IndustrialSteel
+                185 => 51, // Tupperware
+                186 => 52, // Toys
+                187 => 53, // PrintedProducts
+                188 => 54, // TissuePaper
+                189 => 55, // Cloths
+                190 => 56, // PetroleumProducts
+                191 => 57, // Cars
+                192 => 58, // Footwear
+                193 => 59, // HouseParts
+                194 => 60, // Ship
                 _ => -1,
             };
         }

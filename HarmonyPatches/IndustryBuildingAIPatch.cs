@@ -41,10 +41,10 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 }
                 if (industryArea2 != 0)
                 {
-                    DistrictParkManager.AddImportAmount(industryArea, reason, amount);
+                    DistrictParkManager.AddImportAmount(industryArea2, reason, amount);
                 }
             }
-            int num = (amount * IndustryBuildingAI.GetResourcePrice(material, info.m_class.m_service) + 50) / 100;
+            int num = (amount * TransferManagerUtils.GetResourcePrice(reason, info.m_class.m_service) + 50) / 100;
             if (material == TransferManager.TransferReason.Fish && ((cityPlanningPolicies & DistrictPolicies.CityPlanning.SustainableFishing) != DistrictPolicies.CityPlanning.None || (cityPlanningPolicies2 & DistrictPolicies.CityPlanning.SustainableFishing) != DistrictPolicies.CityPlanning.None))
             {
                 num = (num * 105 + 99) / 100;

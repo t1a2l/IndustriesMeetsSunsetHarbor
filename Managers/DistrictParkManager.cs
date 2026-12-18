@@ -1,11 +1,19 @@
+using ColossalFramework;
 using TransferManagerCore;
 
 namespace IndustriesMeetsSunsetHarbor.Managers
 {
+    /// <summary>Counts the resources of an industry area. The game counts its own ones, this mod the farming ones it adds.</summary>
     public static class DistrictParkManager
     {
         public static void AddConsumptionAmount(byte parkID, CustomTransferReason.Reason material, int amount)
         {
+            if (material < CustomTransferReason.Reason.MealsDeliveryLow)
+            {
+                Singleton<DistrictManager>.instance.m_parks.m_buffer[parkID].AddConsumptionAmount((TransferManager.TransferReason)material, amount);
+                return;
+            }
+
             var data = FarmingParkDataManager.GetFarmingPark(parkID);
 
             switch (material)
@@ -47,6 +55,12 @@ namespace IndustriesMeetsSunsetHarbor.Managers
 
         public static void AddProductionAmount(byte parkID, CustomTransferReason.Reason material, int amount)
         {
+            if (material < CustomTransferReason.Reason.MealsDeliveryLow)
+            {
+                Singleton<DistrictManager>.instance.m_parks.m_buffer[parkID].AddProductionAmount((TransferManager.TransferReason)material, amount);
+                return;
+            }
+
             var data = FarmingParkDataManager.GetFarmingPark(parkID);
 
             switch (material)
@@ -88,6 +102,12 @@ namespace IndustriesMeetsSunsetHarbor.Managers
 
         public static void AddBufferStatus(byte parkID, CustomTransferReason.Reason material, int amount, int incoming, int capacity)
         {
+            if (material < CustomTransferReason.Reason.MealsDeliveryLow)
+            {
+                Singleton<DistrictManager>.instance.m_parks.m_buffer[parkID].AddBufferStatus((TransferManager.TransferReason)material, amount, incoming, capacity);
+                return;
+            }
+
             var data = FarmingParkDataManager.GetFarmingPark(parkID);
 
             switch (material)
@@ -129,6 +149,12 @@ namespace IndustriesMeetsSunsetHarbor.Managers
 
         public static void AddImportAmount(byte parkID, CustomTransferReason.Reason material, int amount)
         {
+            if (material < CustomTransferReason.Reason.MealsDeliveryLow)
+            {
+                Singleton<DistrictManager>.instance.m_parks.m_buffer[parkID].AddImportAmount((TransferManager.TransferReason)material, amount);
+                return;
+            }
+
             var data = FarmingParkDataManager.GetFarmingPark(parkID);
 
             switch (material)
@@ -170,6 +196,12 @@ namespace IndustriesMeetsSunsetHarbor.Managers
 
         public static void AddExportAmount(byte parkID, CustomTransferReason.Reason material, int amount)
         {
+            if (material < CustomTransferReason.Reason.MealsDeliveryLow)
+            {
+                Singleton<DistrictManager>.instance.m_parks.m_buffer[parkID].AddExportAmount((TransferManager.TransferReason)material, amount);
+                return;
+            }
+
             var data = FarmingParkDataManager.GetFarmingPark(parkID);
 
             switch (material)
