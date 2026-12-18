@@ -51,6 +51,7 @@
     </Reference>
     <Reference Include="TransferManagerExtended">
       <HintPath>..\TransferManagerExtended\Code\bin\Debug\net35\TransferManagerExtended.dll</HintPath>
+      <Private>False</Private>
     </Reference>
     <Reference Include="UnityEngine">
       <HintPath>..\..\..\Program Files (x86)\Steam\steamapps\common\Cities_Skylines\Cities_Data\Managed\UnityEngine.dll</HintPath>
