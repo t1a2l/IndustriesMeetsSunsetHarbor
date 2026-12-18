@@ -26,6 +26,7 @@ namespace IndustriesMeetsSunsetHarbor
 
         public void OnEnabled()
         {
+            DependencyChecker.CheckWhenReady();
             ModSettings.Load();
             AtlasUtils.CreateAtlas();
             HarmonyHelper.DoOnHarmonyReady(() => Patcher.PatchAll());
@@ -33,6 +34,7 @@ namespace IndustriesMeetsSunsetHarbor
 
         public void OnDisabled()
         {
+            DependencyChecker.Cancel();
             if (HarmonyHelper.IsHarmonyInstalled) Patcher.UnpatchAll();
         }
 
@@ -67,6 +69,7 @@ namespace IndustriesMeetsSunsetHarbor
                 return;
             }
             inGame = true;
+            DependencyChecker.Check();
             var realTime = ModUtils.GetEnabledAssembly("RealTime");
             if(realTime != null)
             {
