@@ -3,9 +3,10 @@ using ColossalFramework.UI;
 using HarmonyLib;
 using IndustriesMeetsSunsetHarbor.UI;
 using IndustriesMeetsSunsetHarbor.AI;
+using IndustriesMeetsSunsetHarbor.Managers;
 using ColossalFramework;
-using ColossalFramework.Threading;
 using TransferManagerCore;
+using IndustriesMeetsSunsetHarbor.Utils;
 
 namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
 {
@@ -42,16 +43,16 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 {
                     outputResource = m_fishFarmAI.m_outputResource;
                 }
-                ___m_outputBuffer.progressColor = IndustryWorldInfoPanel.instance.GetResourceColor(TransferManager.TransferReason.Fish);
+                ___m_outputBuffer.progressColor = Managers.ResourceColors.Get(outputResource);
                 string text = Locale.Get("WAREHOUSEPANEL_RESOURCE", outputResource.ToString());
                 ___m_outputLabel.text = text;
                 ___m_arrow3.tooltip = StringUtils.SafeFormat(Locale.Get("INDUSTRYBUILDING_EXTRACTINGTOOLTIP"), text);
-                ___m_outputSprite.atlas = TransferManagerExtended.Util.AtlasUtils.GetResourceAtlas((CustomTransferReason.Reason)outputResource);
-                ___m_outputSprite.spriteName = TransferManagerExtended.Util.AtlasUtils.GetSpriteName((CustomTransferReason.Reason)outputResource);
+                ___m_outputSprite.atlas = AtlasUtils.GetResourceAtlas((CustomTransferReason.Reason)outputResource);
+                ___m_outputSprite.spriteName = AtlasUtils.GetSpriteName((CustomTransferReason.Reason)outputResource);
             }
             if (m_extractingFacilityAI != null)
             {
-                ___m_outputBuffer.progressColor = IndustryWorldInfoPanel.instance.GetResourceColor(TransferManager.TransferReason.Grain);
+                ___m_outputBuffer.progressColor = Managers.ResourceColors.Get(m_extractingFacilityAI.m_outputResource);
                 ___m_inputSection.isVisible = false;
                 ___m_outputSection.isVisible = true;
                 ___m_VariationPanel.isVisible = true;
@@ -115,17 +116,19 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                     }
                     if (m_extractingFacilityAI != null)
                     {
+                        num = building2.m_customBuffer1;
                         outputResource = m_extractingFacilityAI.m_outputResource;
                         storageBufferSize = m_extractingFacilityAI.GetOutputBufferSize(___m_InstanceID.Building, ref building2);
-                        ___m_outputSprite.atlas = TransferManagerExtended.Util.AtlasUtils.GetResourceAtlas((CustomTransferReason.Reason)m_extractingFacilityAI.m_outputResource);
+                        ___m_outputSprite.atlas = AtlasUtils.GetResourceAtlas((CustomTransferReason.Reason)m_extractingFacilityAI.m_outputResource);
                         if (sub_service == ItemClass.SubService.PlayerIndustryFarming)
                         {
                             string text4 = Locale.Get("WAREHOUSEPANEL_RESOURCE", m_extractingFacilityAI.m_outputResource.ToString());
                             ___m_outputLabel.text = text4;
                             ___m_arrow3.tooltip = StringUtils.SafeFormat(Locale.Get("INDUSTRYBUILDING_EXTRACTINGTOOLTIP"), text4);
-                            ___m_outputSprite.spriteName = TransferManagerExtended.Util.AtlasUtils.GetSpriteName((CustomTransferReason.Reason)m_extractingFacilityAI.m_outputResource);
+                            ___m_outputSprite.spriteName = AtlasUtils.GetSpriteName((CustomTransferReason.Reason)m_extractingFacilityAI.m_outputResource);
                         }
                     }
+                    ___m_outputBuffer.progressColor = Managers.ResourceColors.Get(outputResource);
                     ___m_outputBuffer.value = IndustryWorldInfoPanel.SafelyNormalize(num, storageBufferSize);
                     ___m_outputSection.tooltip = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), IndustryWorldInfoPanel.FormatResource((uint)num), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)storageBufferSize, outputResource));
                 }
@@ -136,64 +139,19 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         [HarmonyPrefix]
         public static bool OnVariationDropdownChangedPre(CityServiceWorldInfoPanel __instance, UIComponent component, int value, ref InstanceID ___m_InstanceID, ref IndustryBuildingAI ___m_IndustryBuildingAI, ref UIDropDown ___m_VariationDropdown, ref UITextField ___m_NameField)
         {
-            var m_InstanceID = ___m_InstanceID;
-            int index = ___m_VariationDropdown.selectedIndex;
-            string nameField = ___m_NameField.text;
-            var selectedValue = ___m_VariationDropdown.items[value];
-            BuildingManager instance = Singleton<BuildingManager>.instance;
-            BuildingInfo info = instance.m_buildings.m_buffer[m_InstanceID.Building].Info;
-            BuildingAI buildingAI = instance.m_buildings.m_buffer[m_InstanceID.Building].Info.m_buildingAI;
-            if (buildingAI is ExtractingFacilityAI && info.m_class.m_subService == ItemClass.SubService.PlayerIndustryFarming)
+            ushort buildingID = ___m_InstanceID.Building;
+            UITextField nameField = ___m_NameField;
+            BuildingInfo info = Singleton<BuildingManager>.instance.m_buildings.m_buffer[buildingID].Info;
+            if (info.m_buildingAI is ExtractingFacilityAI && info.m_class.m_subService == ItemClass.SubService.PlayerIndustryFarming)
             {
-                if (!___m_IndustryBuildingAI.GetVariations(out var variations))
+                if (___m_IndustryBuildingAI.GetVariations(out var variations))
                 {
-                    return false;
+                    InstanceID id = ___m_InstanceID;
+                    AppearanceChanger.Change(buildingID, variations, ___m_VariationDropdown, () => nameField.text = GetName(id));
                 }
-                Singleton<SimulationManager>.instance.AddAction(delegate
-                {
-                    if (Singleton<BuildingManager>.exists)
-                    {
-                        ref Building building = ref instance.m_buildings.m_buffer[m_InstanceID.Building];
-                        ExtractingFacilityAI m_extractingFacilityAI = building.Info.m_buildingAI as ExtractingFacilityAI;
-                        if (m_extractingFacilityAI != null && building.Info.m_class.m_subService == ItemClass.SubService.PlayerIndustryFarming)
-                        {
-                            FieldVariationChanged(ref building, m_extractingFacilityAI, selectedValue);
-                        }
-                        Singleton<BuildingManager>.instance.UpdateBuildingInfo(m_InstanceID.Building, variations[index].m_info);
-                        ThreadHelper.dispatcher.Dispatch(delegate
-                        {
-                            nameField = GetName(m_InstanceID);
-                        });
-                        IndustryBuildingAI industryBuildingAI = (IndustryBuildingAI)Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building].Info.m_buildingAI;
-                        industryBuildingAI.SetLastVariationIndex(value);
-                    }
-                });
                 return false;
             }
             return true;
-        }
-
-        private static void FieldVariationChanged(ref Building building, ExtractingFacilityAI m_extractingFacilityAI, string selectedValue)
-        {
-            var oldOutputResource = m_extractingFacilityAI.m_outputResource;
-            var outputResource = CustomTransferReason.Reason.Fruits;
-            if (selectedValue.Contains("Corn") || selectedValue.Contains("Potato") || selectedValue.Contains("Green House"))
-            {
-                outputResource = CustomTransferReason.Reason.Vegetables;
-            }
-            else if (selectedValue.Contains("Cotton"))
-            {
-                outputResource = CustomTransferReason.Reason.Cotton;
-            }
-            else if (selectedValue.Contains("Wheat"))
-            {
-                outputResource = CustomTransferReason.Reason.Crops;
-            }
-            if ((TransferManager.TransferReason)outputResource != oldOutputResource)
-            {
-                building.m_customBuffer1 = 0;
-            }
-            m_extractingFacilityAI.m_outputResource = (TransferManager.TransferReason)outputResource;
         }
 
         private static string GetName(InstanceID m_InstanceID)

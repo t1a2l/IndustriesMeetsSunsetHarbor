@@ -229,10 +229,9 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                             {
                                 if (__instance.name.Contains("Animal Pasture") || __instance.name.Contains("Cattle Shed"))
                                 {
-                                    extendedProcessingFacilityAI.m_inputResource1 = [CustomTransferReason.Reason.Crops, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
-                                    extendedProcessingFacilityAI.m_inputResource2 = [CustomTransferReason.Reason.Vegetables, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                                    // each of the three kinds of feed is enough by itself
+                                    extendedProcessingFacilityAI.m_inputResource1 = [CustomTransferReason.Reason.Crops, CustomTransferReason.Reason.Vegetables, CustomTransferReason.Reason.Fruits];
                                     extendedProcessingFacilityAI.m_inputRate1 = 1000;
-                                    extendedProcessingFacilityAI.m_inputRate2 = 1000;
                                     extendedProcessingFacilityAI.m_outputResource1 = CustomTransferReason.Reason.Cows;
                                     extendedProcessingFacilityAI.m_outputResource2 = CustomTransferReason.Reason.None;
                                     extendedProcessingFacilityAI.m_outputRate1 = 1000;
@@ -240,7 +239,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 }
                                 if (__instance.name.Contains("Slaughter House") || __instance.name.Contains("Milking Parlour"))
                                 {
-                                    extendedProcessingFacilityAI.m_inputResource1 = [CustomTransferReason.Reason.Cows, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                                    // each of the three animals is enough by itself
+                                    extendedProcessingFacilityAI.m_inputResource1 = [CustomTransferReason.Reason.Cows, CustomTransferReason.Reason.HighlandCows, CustomTransferReason.Reason.Sheep];
                                     extendedProcessingFacilityAI.m_inputRate1 = 1000;
                                     if (__instance.name.Contains("Slaughter House"))
                                     {
@@ -248,6 +248,12 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                         extendedProcessingFacilityAI.m_outputResource2 = CustomTransferReason.Reason.RawHides;
                                         extendedProcessingFacilityAI.m_outputRate1 = 1000;
                                         extendedProcessingFacilityAI.m_outputRate2 = 1000;
+                                        // pigs have their own line, with as much meat for each animal as the main line
+                                        extendedProcessingFacilityAI.m_lineInputResource = CustomTransferReason.Reason.Pigs;
+                                        extendedProcessingFacilityAI.m_lineInputRate = 1000;
+                                        extendedProcessingFacilityAI.m_lineOutputResource = CustomTransferReason.Reason.Pork;
+                                        extendedProcessingFacilityAI.m_lineOutputRate = 1600;
+                                        extendedProcessingFacilityAI.m_sharedVehicleCount = 10;
                                     }
                                     else if (__instance.name.Contains("Milking Parlour"))
                                     {
@@ -260,6 +266,11 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                             }
                         }
                     }
+                }
+                // grain silos, barns and other farm warehouses can store each of the crops
+                if (oldAI is WarehouseAI farmWarehouse && __instance.m_class.m_subService == ItemClass.SubService.PlayerIndustryFarming && farmWarehouse.m_storageType == TransferManager.TransferReason.Grain)
+                {
+                    farmWarehouse.m_storageType = TransferManager.TransferReason.None;
                 }
                 if (__instance.m_class.m_service == ItemClass.Service.Commercial)
                 {
@@ -277,30 +288,5 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 LogHelper.Error("InitializePrefabBuildingPatch Error: " + e.ToString());
             }
         }
-
-        [HarmonyPostfix]
-        public static void Postfix(BuildingInfo __instance)
-        {
-            uint index = 0U;
-            for (; PrefabCollection<BuildingInfo>.LoadedCount() > index; ++index)
-            {
-                BuildingInfo buildingInfo = PrefabCollection<BuildingInfo>.GetLoaded(index);
-
-                if (buildingInfo != null && buildingInfo.GetAI() is WarehouseAI warehouseAI && warehouseAI != null)
-                {
-                    switch (__instance.name)
-                    {
-                        case "Grain Silo 01":
-                        case "Grain Silo 02":
-                        case "Barn 01":
-                        case "Barn 02":
-                            warehouseAI.m_storageType = TransferManager.TransferReason.None;
-                            break;
-                    }
-
-                }
-            }
-        }
-
     }
 }

@@ -70,6 +70,12 @@ namespace IndustriesMeetsSunsetHarbor
             }
             inGame = true;
             DependencyChecker.Check();
+            FarmAppearanceManager.SetProducts();
+            if (ColossalFramework.Singleton<TransferManager>.instance.m_properties != null)
+            {
+                ResourceColors.AddToGame(ref ColossalFramework.Singleton<TransferManager>.instance.m_properties.m_resourceColors);
+            }
+            FarmAppearanceManager.KeepGrainInOldWarehouses();
             var realTime = ModUtils.GetEnabledAssembly("RealTime");
             if(realTime != null)
             {

@@ -11,6 +11,7 @@ using IndustriesMeetsSunsetHarbor.AI;
 using IndustriesMeetsSunsetHarbor.Managers;
 using TransferManagerCore;
 using UnityEngine;
+using IndustriesMeetsSunsetHarbor.Utils;
 
 namespace IndustriesMeetsSunsetHarbor.UI
 {
@@ -102,33 +103,31 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         public float m_WorkersColorScalar = 0.5f;
 
-        private UIProgressBar m_input1Buffer;
-
-        private UIProgressBar m_input2Buffer;
-
-        private UILabel m_input1Label;
-
-        private UILabel m_input2Label;
-
         private UIPanel m_inputSection;
-
-        private UIPanel m_storageInput1;
-
-        private UIPanel m_storageInput2;
-
-        private UIProgressBar m_output1Buffer;
-
-        private UIProgressBar m_output2Buffer;
-
-        private UILabel m_output1Label;
-
-        private UILabel m_output2Label;
 
         private UIPanel m_outputSection;
 
-        private UIPanel m_storageOutput1;
+        private ResourceBox m_input1;
 
-        private UIPanel m_storageOutput2;
+        private ResourceBox m_input2;
+
+        private ResourceBox m_input3;
+
+        private ResourceBox m_lineInput;
+
+        private ResourceBox m_lineOutput;
+
+        private UISprite[] m_lineArrows;
+
+        private UISprite[] m_inputArrows;
+
+        private UILabel m_or1;
+
+        private UILabel m_or2;
+
+        private ResourceBox m_mainOutput;
+
+        private ResourceBox m_subOutput;
 
         private PlayerBuildingAI m_playerBuildingAI;
 
@@ -140,13 +139,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         private UISprite m_arrow3;
 
-        private UISprite m_input1Sprite;
-
-        private UISprite m_input2Sprite;
-
-        private UISprite m_output1Sprite;
-
-        private UISprite m_output2Sprite;
+        private UISprite m_arrow4;
 
         private UIPanel m_inputOutputSection;
 
@@ -223,6 +216,9 @@ namespace IndustriesMeetsSunsetHarbor.UI
             Find<UIPanel>("AdditionalVehicleSelectorContainer").isVisible = false;
             Find<UIButton>("SpecialAction").isVisible = false;
             Find<UIButton>("DeleteFishingRouteButton").isVisible = false;
+            Find<UIButton>("OpenRaceEventPanelButton").isVisible = false;
+            Find<UIButton>("ReverseAction").isVisible = false;
+            Find<UIButton>("SpectateAction").isVisible = false;
 
             m_ShowIndustryInfoButton = Find<UIButton>("OpenIndustryPanelButton");
             m_Parkbuttons = Find<UIPanel>("ParkButtons");
@@ -274,16 +270,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_EducatedWorkers.color = MultiplyColor(m_EducatedColor, m_WorkersColorScalar);
             m_WellEducatedWorkers.color = MultiplyColor(m_WellEducatedColor, m_WorkersColorScalar);
             m_HighlyEducatedWorkers.color = MultiplyColor(m_HighlyEducatedColor, m_WorkersColorScalar);
-            m_input1Buffer = Find<UIProgressBar>("InputBuffer");
-            m_storageInput1 = Find<UIPanel>("StorageInput");
-            m_input1Label = Find<UILabel>("StorageInputLabel");
             m_inputSection = Find<UIPanel>("InputSection");
-            m_inputSection = Find<UIPanel>("InputSection");
-            m_input1Sprite = Find<UISprite>("ResourceIconInput");
-            m_output1Sprite = Find<UISprite>("ResourceIconOutput");
-            m_output1Buffer = Find<UIProgressBar>("OutputBuffer");
-            m_storageOutput1 = Find<UIPanel>("StorageOutput");
-            m_output1Label = Find<UILabel>("StorageOutputLabel");
             m_outputSection = Find<UIPanel>("OutputSection");
             m_arrow1 = Find<UISprite>("Arrow1");
             m_arrow2 = Find<UISprite>("Arrow2");
@@ -291,11 +278,21 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_inputOutputSection = Find<UIPanel>("InputOutputSection");
             m_layout = Find<UIPanel>("Layout");
 
-            MakeStorageInput();
-            MakeStorageOutput();
-
-            m_storageInput2.isVisible = false;
-            m_storageOutput2.isVisible = false;
+            var inputPanel = Find<UIPanel>("StorageInput");
+            var outputPanel = Find<UIPanel>("StorageOutput");
+            m_input2 = new ResourceBox(Instantiate(inputPanel.gameObject, m_inputSection.transform, false).GetComponent<UIPanel>(), "Input2");
+            m_input3 = new ResourceBox(Instantiate(inputPanel.gameObject, m_inputSection.transform, false).GetComponent<UIPanel>(), "Input3");
+            m_lineInput = new ResourceBox(Instantiate(inputPanel.gameObject, m_inputSection.transform, false).GetComponent<UIPanel>(), "LineInput");
+            m_lineOutput = new ResourceBox(Instantiate(outputPanel.gameObject, m_outputSection.transform, false).GetComponent<UIPanel>(), "LineOutput");
+            m_inputArrows = [m_arrow1, CloneArrow(m_arrow1, "InputArrow2"), CloneArrow(m_arrow1, "InputArrow3")];
+            m_lineArrows = [CloneArrow(m_arrow1, "LineArrow1"), CloneArrow(m_arrow2, "LineArrow2"), CloneArrow(m_arrow3, "LineArrow3")];
+            m_or1 = AddOrLabel("Or1");
+            m_or2 = AddOrLabel("Or2");
+            m_subOutput = new ResourceBox(Instantiate(outputPanel.gameObject, m_outputSection.transform, false).GetComponent<UIPanel>(), "Output2");
+            m_input1 = new ResourceBox(inputPanel, null);
+            m_mainOutput = new ResourceBox(outputPanel, null);
+            m_arrow4 = Instantiate(m_arrow3.gameObject, m_outputSection.transform, false).GetComponent<UISprite>();
+            m_arrow4.name = "Arrow4";
 
             Find<UIButton>("Close").eventClick += delegate (UIComponent c, UIMouseEventParameter r)
             {
@@ -317,158 +314,21 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         private void OnVariationDropdownChanged(UIComponent component, int value)
         {
-            var selectedValue = m_VariationDropdown.items[value];
+            // only the animal pastures have this choice, each appearance is a building type of its own
             if (!m_IndustryBuildingAI.GetVariations(out var variations))
             {
-                BuildingManager instance = Singleton<BuildingManager>.instance;
-                ref Building building2 = ref instance.m_buildings.m_buffer[m_InstanceID.Building];
-                if (!building2.Info.name.Contains("Slaughter House") && !building2.Info.name.Contains("Milking Parlour"))
-                {
-                    return;
-                }   
+                return;
             }
-            Singleton<SimulationManager>.instance.AddAction(delegate
+            ushort buildingID = m_InstanceID.Building;
+            AppearanceChanger.Change(buildingID, variations, m_VariationDropdown, delegate
             {
-                if (Singleton<BuildingManager>.exists)
+                if (m_InstanceID.Building == buildingID && Singleton<BuildingManager>.instance.m_buildings.m_buffer[buildingID].Info.m_buildingAI is ExtendedProcessingFacilityAI newAI)
                 {
-                    if(variations != null && variations.m_size > 1)
-                    {
-                        Singleton<BuildingManager>.instance.UpdateBuildingInfo(m_InstanceID.Building, variations[m_VariationDropdown.selectedIndex].m_info);
-                    }
-                    BuildingManager instance = Singleton<BuildingManager>.instance;
-                    Building building = instance.m_buildings.m_buffer[m_InstanceID.Building];
-                    string[] names = ["Animal Pasture", "Slaughter House", "Milking Parlour"];
-                    if (names.Any(s => building.Info.name.Contains(s)))
-                    {
-                        AnimalPastureVariationChanged(selectedValue);
-                    }
-                    ThreadHelper.dispatcher.Dispatch(delegate
-                    {
-                        m_NameField.text = GetName();      
-                    });
-                    if (variations != null && variations.m_size > 1)
-                    {
-                        IndustryBuildingAI industryBuildingAI = (IndustryBuildingAI)Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building].Info.m_buildingAI;
-                        industryBuildingAI.SetLastVariationIndex(value);
-                    }
-                    else
-                    {
-                        var buffers = CustomBuffersManager.GetCustomBuffer(m_InstanceID.Building);
-                        buffers.m_animalVariationIndex = value;
-                        CustomBuffersManager.SetCustomBuffer(m_InstanceID.Building, buffers);
-                    }
+                    m_IndustryBuildingAI = newAI;
+                    m_extendedProcessingFacilityAI = newAI;
+                    m_NameField.text = GetName();
                 }
             });
-        }
-
-        private void AnimalPastureVariationChanged(string selectedValue)
-        {
-            BuildingManager instance = Singleton<BuildingManager>.instance;
-            ref Building building = ref instance.m_buildings.m_buffer[m_InstanceID.Building];
-            var oldInputResource1 = m_extendedProcessingFacilityAI.m_inputResource1;
-            var oldOutputResource1 = m_extendedProcessingFacilityAI.m_outputResource1;
-            var oldOutputResource2 = m_extendedProcessingFacilityAI.m_outputResource2;
-            CustomTransferReason.Reason[] inputResource1 = [CustomTransferReason.Reason.None, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
-            CustomTransferReason.Reason outputResource1 = CustomTransferReason.Reason.None;
-            CustomTransferReason.Reason outputResource2 = CustomTransferReason.Reason.None;
-            if (selectedValue.Contains("Sheep"))
-            {
-                if (building.Info.name.Contains("Animal Pasture"))
-                {
-                    outputResource1 = CustomTransferReason.Reason.Sheep;
-                    outputResource2 = CustomTransferReason.Reason.Wool;
-                }
-                else if (building.Info.name.Contains("Slaughter House"))
-                {
-                    inputResource1 = [CustomTransferReason.Reason.Sheep, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
-                    outputResource1 = CustomTransferReason.Reason.AnimalProducts;
-                    outputResource2 = CustomTransferReason.Reason.RawHides;
-                }
-                else if (building.Info.name.Contains("Milking Parlour"))
-                {
-                    inputResource1 = [CustomTransferReason.Reason.Sheep, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
-                    outputResource1 = CustomTransferReason.Reason.Milk;
-                    outputResource2 = CustomTransferReason.Reason.None;
-                }
-            }
-            else if (selectedValue.Contains("Highland Cow"))
-            {
-                if (building.Info.name.Contains("Animal Pasture"))
-                {
-                    outputResource1 = CustomTransferReason.Reason.HighlandCows;
-                    outputResource2 = CustomTransferReason.Reason.None;
-                }
-                else if (building.Info.name.Contains("Slaughter House"))
-                {
-                    inputResource1 = [CustomTransferReason.Reason.HighlandCows, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
-                    outputResource1 = CustomTransferReason.Reason.AnimalProducts;
-                    outputResource2 = CustomTransferReason.Reason.RawHides;
-                }
-                else if (building.Info.name.Contains("Milking Parlour"))
-                {
-                    inputResource1 = [CustomTransferReason.Reason.HighlandCows, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
-                    outputResource1 = CustomTransferReason.Reason.Milk;
-                    outputResource2 = CustomTransferReason.Reason.None;
-                }
-            }
-            else if (selectedValue.Contains("Pig"))
-            {
-                if (building.Info.name.Contains("Animal Pasture"))
-                {
-                    outputResource1 = CustomTransferReason.Reason.Pigs;
-                    outputResource2 = CustomTransferReason.Reason.None;
-                }
-                else if (building.Info.name.Contains("Slaughter House"))
-                {
-                    inputResource1 = [CustomTransferReason.Reason.Pigs, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
-                    outputResource1 = CustomTransferReason.Reason.Pork;
-                    outputResource2 = CustomTransferReason.Reason.RawHides;
-                }
-            }
-            else
-            {
-                if (building.Info.name.Contains("Animal Pasture"))
-                {
-                    outputResource1 = CustomTransferReason.Reason.Cows;
-                    outputResource2 = CustomTransferReason.Reason.None;
-                }
-                else if (building.Info.name.Contains("Slaughter House"))
-                {
-                    inputResource1 = [CustomTransferReason.Reason.Cows, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
-                    outputResource1 = CustomTransferReason.Reason.AnimalProducts;
-                    outputResource2 = CustomTransferReason.Reason.RawHides;
-                }
-                else if (building.Info.name.Contains("Milking Parlour"))
-                {
-                    inputResource1 = [CustomTransferReason.Reason.Cows, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
-                    outputResource1 = CustomTransferReason.Reason.Milk;
-                    outputResource2 = CustomTransferReason.Reason.None;
-                }
-            }
-            bool resourceChanged = false;
-            var custom_buffers = CustomBuffersManager.GetCustomBuffer(m_InstanceID.Building);
-            if (oldInputResource1.Count(r => r != CustomTransferReason.Reason.None) != 0 && inputResource1[0] != oldInputResource1[0])
-            {
-                custom_buffers.Set((int)oldInputResource1[0], 0);
-                resourceChanged = true;
-            }
-            if (outputResource1 != oldOutputResource1)
-            {
-                custom_buffers.Set((int)oldOutputResource1, 0);
-                resourceChanged = true;
-            }
-            if (oldOutputResource2 != CustomTransferReason.Reason.None && outputResource2 != oldOutputResource2)
-            {
-                custom_buffers.Set((int)oldOutputResource2, 0);
-                resourceChanged = true;
-            }
-            if (resourceChanged)
-            {
-                CustomBuffersManager.SetCustomBuffer(m_InstanceID.Building, custom_buffers);
-            }
-            m_extendedProcessingFacilityAI.m_inputResource1 = inputResource1;
-            m_extendedProcessingFacilityAI.m_outputResource1 = outputResource1;
-            m_extendedProcessingFacilityAI.m_outputResource2 = outputResource2;
         }
 
         private void OnOnOffChanged(UIComponent comp, bool value)
@@ -633,28 +493,12 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 m_VariationDropdown.items = [.. list];
                 m_VariationDropdown.selectedIndex = selectedIndex;
             }
-            if(data.Info.name.Contains("Slaughter House"))
-            {
-                m_VariationPanel.isVisible = true;
-                m_VariationDropdown.items = ["Cows", "Highland Cows", "Pigs", "Sheep"];
-                var buffers = CustomBuffersManager.GetCustomBuffer(building);
-                m_VariationDropdown.selectedIndex = buffers.m_animalVariationIndex;
-            }
-            if (data.Info.name.Contains("Milking Parlour"))
-            {
-                m_VariationPanel.isVisible = true;
-                m_VariationDropdown.items = ["Cows", "Highland Cows", "Sheep"];
-                var buffers = CustomBuffersManager.GetCustomBuffer(building);
-                m_VariationDropdown.selectedIndex = buffers.m_animalVariationIndex;
-            }
             m_workersInfoLabel.isVisible = num > 0;
             m_inputOutputSection.isVisible = true;
             m_inputSection.isVisible = true;
             m_outputSection.isVisible = true;
             m_inputOutputSection.isVisible = true;
             m_ShowIndustryInfoButton.isVisible = true;
-            m_storageInput2.isVisible = false;
-            m_storageOutput2.isVisible = false;
         }
 
         private bool CanBuildingHaveRoutes(ushort id)
@@ -734,101 +578,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                     UpdateWorkers(ref instance.m_buildings.m_buffer[building]);
                 }
 
-                var custom_buffers = CustomBuffersManager.GetCustomBuffer(m_InstanceID.Building);
-
-                string text = string.Empty;
-                string text2 = string.Empty;
-                string text3 = string.Empty;
-                string text4 = string.Empty;
-
-                if (m_extendedProcessingFacilityAI.m_inputResource1.Count(r => r != CustomTransferReason.Reason.None) != 0)
-                {
-                    m_input1Buffer.progressColor = IndustryWorldInfoPanel.instance.GetResourceColor((TransferManager.TransferReason)m_extendedProcessingFacilityAI.m_inputResource1[0]);
-                    text = Locale.Get("WAREHOUSEPANEL_RESOURCE", m_extendedProcessingFacilityAI.m_inputResource1[0].ToString());
-                    m_input1Label.text = text;
-                    m_input1Sprite.atlas = GetResourceAtlas(m_extendedProcessingFacilityAI.m_inputResource1[0]);
-                    m_input1Sprite.spriteName = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(m_extendedProcessingFacilityAI.m_inputResource1[0]);
-                    m_arrow1.size = new Vector2(26f, 26f);
-                    m_arrow1.relativePosition = new Vector2(18f, 7f);
-                    m_arrow2.size = new Vector2(26f, 26f);
-                    m_arrow2.relativePosition = new Vector2(201f, 7f);
-                    int inputBufferValue1 = (int)custom_buffers.Get((int)m_extendedProcessingFacilityAI.m_inputResource1[0]);
-                    int inputBufferSize1 = m_extendedProcessingFacilityAI.GetInputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
-                    m_input1Buffer.value = IndustryWorldInfoPanel.SafelyNormalize(inputBufferValue1, inputBufferSize1);
-                    m_storageInput1.tooltip = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), IndustryWorldInfoPanel.FormatResource((uint)inputBufferValue1), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)inputBufferSize1, (TransferManager.TransferReason)m_extendedProcessingFacilityAI.m_inputResource1[0]));
-                }
-  
-                if (m_extendedProcessingFacilityAI.m_inputResource2.Count(r => r != CustomTransferReason.Reason.None) != 0)
-                {
-                    m_inputOutputSection.size = new Vector2(484f, 95f);
-                    m_layout.size = new Vector2(405f, 95f);
-                    m_inputSection.size = new Vector2(200f, 90f);
-                    text2 = Locale.Get("WAREHOUSEPANEL_RESOURCE", m_extendedProcessingFacilityAI.m_inputResource2[0].ToString());
-                    m_input2Label.text = text2;
-                    m_input2Sprite.atlas = GetResourceAtlas(m_extendedProcessingFacilityAI.m_inputResource2[0]);
-                    m_input2Sprite.spriteName = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(m_extendedProcessingFacilityAI.m_inputResource2[0]);
-                    m_arrow1.size = new Vector2(56f, 26f);
-                    m_arrow1.relativePosition = new Vector2(18f, 18f);
-                    m_arrow2.size = new Vector2(56f, 26f);
-                    m_arrow2.relativePosition = new Vector2(201f, 18f);
-                    m_storageInput2.isVisible = true;
-                    int inputBufferValue2 = (int)custom_buffers.Get((int)m_extendedProcessingFacilityAI.m_inputResource2[0]);
-                    int inputBufferSize2 = m_extendedProcessingFacilityAI.GetInputBufferSize2(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
-                    m_input2Buffer.value = IndustryWorldInfoPanel.SafelyNormalize(inputBufferValue2, inputBufferSize2);
-                    m_storageInput2.tooltip = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), IndustryWorldInfoPanel.FormatResource((uint)inputBufferValue2), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)inputBufferSize2, (TransferManager.TransferReason)m_extendedProcessingFacilityAI.m_inputResource2[0]));
-                }
-
-                if (m_extendedProcessingFacilityAI.m_outputResource1 != CustomTransferReason.Reason.None)
-                {
-                    m_storageOutput1.relativePosition = new Vector2(-1f, 28f);
-                    m_output1Buffer.progressColor = IndustryWorldInfoPanel.instance.GetResourceColor((TransferManager.TransferReason)m_extendedProcessingFacilityAI.m_outputResource1);
-                    text3 = Locale.Get("WAREHOUSEPANEL_RESOURCE", m_extendedProcessingFacilityAI.m_outputResource1.ToString());
-                    m_output1Label.text = text3;
-                    m_output1Sprite.atlas = GetResourceAtlas(m_extendedProcessingFacilityAI.m_outputResource1);
-                    m_output1Sprite.spriteName = TransferManagerExtended.Util.AtlasUtils.GetSpriteName(m_extendedProcessingFacilityAI.m_outputResource1);
-                    m_arrow3.size = new Vector2(26f, 26f);
-                    m_arrow3.relativePosition = new Vector2(185f, 7f);
-                    int outputBufferValue1 = (int)custom_buffers.Get((int)m_extendedProcessingFacilityAI.m_outputResource1);
-                    int outputBufferSize1 = m_extendedProcessingFacilityAI.GetOutputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
-                    m_output1Buffer.value = IndustryWorldInfoPanel.SafelyNormalize(outputBufferValue1, outputBufferSize1);
-                    m_storageOutput1.tooltip = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), IndustryWorldInfoPanel.FormatResource((uint)outputBufferValue1), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)outputBufferSize1, (TransferManager.TransferReason)m_extendedProcessingFacilityAI.m_outputResource1));
-                }
-
-                if (m_extendedProcessingFacilityAI.m_inputResource2.Count(r => r != CustomTransferReason.Reason.None) != 0 && m_extendedProcessingFacilityAI.m_outputResource2 == CustomTransferReason.Reason.None)
-                {
-                    m_storageOutput1.relativePosition = new Vector2(-1f, 28f);
-                    m_arrow3.relativePosition = new Vector2(185f, 28f);
-                }
-
-                if (m_extendedProcessingFacilityAI.m_inputResource2.Count(r => r != CustomTransferReason.Reason.None) == 0 && m_extendedProcessingFacilityAI.m_outputResource2 == CustomTransferReason.Reason.None)
-                {
-                    m_storageOutput1.relativePosition = new Vector2(-1f, 0f);
-                    m_arrow3.relativePosition = new Vector2(185f, 7f);
-                }
-
-                if (m_extendedProcessingFacilityAI.m_outputResource2 != CustomTransferReason.Reason.None)
-                {
-                    m_storageOutput1.relativePosition = new Vector2(-1f, 0f);
-                    m_inputOutputSection.size = new Vector2(484f, 95f);
-                    m_layout.size = new Vector2(405f, 95f);
-                    m_outputSection.size = new Vector2(200f, 90f);
-                    text4 = Locale.Get("WAREHOUSEPANEL_RESOURCE", m_extendedProcessingFacilityAI.m_outputResource2.ToString());
-                    m_output2Label.text = text4;
-                    m_output2Sprite.atlas = GetResourceAtlas(m_extendedProcessingFacilityAI.m_outputResource2);
-                    m_output2Sprite.spriteName = TransferManagerExtended.Util.AtlasUtils.GetSpriteName((TransferManagerCore.CustomTransferReason.Reason)m_extendedProcessingFacilityAI.m_outputResource2);
-                    m_arrow3.size = new Vector2(56f, 26f);
-                    m_arrow3.relativePosition = new Vector2(185f, 18f);
-                    m_storageOutput2.isVisible = true;
-                    int outputBufferValue2 = (int)custom_buffers.Get((int)m_extendedProcessingFacilityAI.m_outputResource2);
-                    int outputBufferSize2 = m_extendedProcessingFacilityAI.GetOutputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
-                    m_output2Buffer.value = IndustryWorldInfoPanel.SafelyNormalize(outputBufferValue2, outputBufferSize2);
-                    m_storageOutput2.tooltip = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), IndustryWorldInfoPanel.FormatResource((uint)outputBufferValue2), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)outputBufferSize2, (TransferManager.TransferReason)m_extendedProcessingFacilityAI.m_outputResource2));
-                }
-
-                string tooltip1 = StringUtils.SafeFormat(Locale.Get("INUDSTRYBUILDING_PROCESSINGTOOLTIP"), text, text2, text3, text4);
-                m_arrow1.tooltip = tooltip1;
-                m_arrow2.tooltip = tooltip1;
-                m_arrow3.tooltip = tooltip1;
+                UpdateProduction(m_InstanceID.Building, ref instance.m_buildings.m_buffer[building]);
 
                 base.component.size = m_wrapper.size;
                 m_mainBottom.width = m_wrapper.width;
@@ -1100,62 +850,242 @@ namespace IndustriesMeetsSunsetHarbor.UI
             return color;
         }
 
-        private void MakeStorageInput()
+        private void UpdateProduction(ushort buildingID, ref Building data)
         {
-            GameObject gameObject = Instantiate(m_storageInput1.gameObject, m_inputSection.transform, false);
-            m_storageInput2 = gameObject.GetComponent<UIPanel>();
-            m_storageInput2.name = "StorageInput2";
-            m_storageInput2.anchor = UIAnchorStyle.None;
-            m_storageInput2.relativePosition = new Vector3(m_storageInput1.relativePosition.x, 50f);
-            m_storageInput2.autoLayout = false;
-            m_storageInput2.size = new Vector2(160f, 35f);
-            m_storageInput2.backgroundSprite = "";
+            var ai = m_extendedProcessingFacilityAI;
+            if (ai == null)
+            {
+                m_inputOutputSection.isVisible = false;
+                return;
+            }
+            var buffers = CustomBuffersManager.GetCustomBuffer(buildingID);
+            var choices = ai.m_inputResource1.Where(r => r != CustomTransferReason.Reason.None).ToArray();
+            var input1 = choices.Length > 0 ? choices[0] : CustomTransferReason.Reason.None;
+            var input2 = ai.m_inputResource2.Where(r => r != CustomTransferReason.Reason.None).DefaultIfEmpty(CustomTransferReason.Reason.None).First();
+            bool twoInputs = input2 != CustomTransferReason.Reason.None;
+            bool twoOutputs = ai.m_outputResource2 != CustomTransferReason.Reason.None;
 
-            m_input2Sprite = gameObject.transform.Find("ResourceIconInput").GetComponent<UISprite>();
-            m_input2Sprite.name = "ResourceIconInput2";
-            m_input2Sprite.relativePosition = new Vector3(2f, 2f);
-            m_input2Sprite.size = new Vector2(30f, 30f);
+            // when any one of several resources is enough, they are all shown with "or" between them
+            int choiceCount = twoInputs ? 1 : Mathf.Clamp(choices.Length, 1, 3);
 
-            m_input2Buffer = gameObject.transform.Find("InputBuffer").GetComponent<UIProgressBar>();
-            m_input2Buffer.name = "Input2Buffer";
-            m_input2Buffer.relativePosition = new Vector3(62f, -62f);
-            m_input2Buffer.size = new Vector2(35f, 160f);
-            m_input2Buffer.color = m_input1Buffer.color;
-
-            m_input2Label = gameObject.transform.Find("StorageInputLabel").GetComponent<UILabel>();
-            m_input2Label.name = "StorageInput2Label";
-            m_input2Label.relativePosition = new Vector3(34f, -1.5f);
-            m_input2Label.textScale = 0.8125f;
-            m_input2Label.textAlignment = UIHorizontalAlignment.Left;
+            PlaceProduction(twoInputs, twoOutputs, choiceCount, ai.HasSecondLine);
+            SetResource(m_input1, input1, (int)buffers.Get((int)input1), ai.GetInputBufferSize1(buildingID, ref data));
+            SetResource(m_mainOutput, ai.m_outputResource1, (int)buffers.Get((int)ai.m_outputResource1), ai.GetOutputBufferSize1(buildingID, ref data));
+            string inputs = UILabelUtils.GetResourceName(input1);
+            string outputs = UILabelUtils.GetResourceName(ai.m_outputResource1);
+            ResourceBox[] choiceBoxes = [m_input1, m_input2, m_input3];
+            for (int i = 1; i < choiceCount; i++)
+            {
+                SetResource(choiceBoxes[i], choices[i], (int)buffers.Get((int)choices[i]), ai.GetInputBufferSize1(buildingID, ref data));
+                inputs += " / " + UILabelUtils.GetResourceName(choices[i]);
+            }
+            if (twoInputs)
+            {
+                SetResource(m_input2, input2, (int)buffers.Get((int)input2), ai.GetInputBufferSize2(buildingID, ref data));
+                inputs += ", " + UILabelUtils.GetResourceName(input2);
+            }
+            if (twoOutputs)
+            {
+                SetResource(m_subOutput, ai.m_outputResource2, (int)buffers.Get((int)ai.m_outputResource2), ai.GetOutputBufferSize2(buildingID, ref data));
+                outputs += ", " + UILabelUtils.GetResourceName(ai.m_outputResource2);
+            }
+            string tooltip = StringUtils.SafeFormat(Locale.Get("INUDSTRYBUILDING_PROCESSINGTOOLTIP"), inputs, outputs);
+            foreach (UISprite arrow in m_inputArrows)
+            {
+                arrow.tooltip = tooltip;
+            }
+            m_arrow2.tooltip = tooltip;
+            m_arrow3.tooltip = tooltip;
+            m_arrow4.tooltip = tooltip;
+            if (ai.HasSecondLine)
+            {
+                SetResource(m_lineInput, ai.m_lineInputResource, (int)buffers.Get((int)ai.m_lineInputResource), ai.GetLineBufferSize(ref data, false));
+                SetResource(m_lineOutput, ai.m_lineOutputResource, (int)buffers.Get((int)ai.m_lineOutputResource), ai.GetLineBufferSize(ref data, true));
+                string lineTooltip = StringUtils.SafeFormat(Locale.Get("INUDSTRYBUILDING_PROCESSINGTOOLTIP"), UILabelUtils.GetResourceName(ai.m_lineInputResource), UILabelUtils.GetResourceName(ai.m_lineOutputResource));
+                foreach (UISprite arrow in m_lineArrows)
+                {
+                    arrow.tooltip = lineTooltip;
+                }
+            }
         }
 
-        private void MakeStorageOutput()
+        // One input and one output look like the game's own panel, a second input or a sub output adds a row.
+        // Resources that can replace each other are closer together, with "or" between them.
+        // A second production line has a row of its own below all that.
+        private void PlaceProduction(bool twoInputs, bool twoOutputs, int choiceCount, bool secondLine)
         {
-            GameObject gameObject = Instantiate(m_storageOutput1.gameObject, m_outputSection.transform, false);
-            m_storageOutput2 = gameObject.GetComponent<UIPanel>();
-            m_storageOutput2.name = "StorageOutput2";
-            m_storageOutput2.anchor = UIAnchorStyle.None;
-            m_storageOutput2.relativePosition = new Vector3(m_storageOutput1.relativePosition.x, 50f);
-            m_storageOutput2.autoLayout = false;
-            m_storageOutput2.size = new Vector2(160f, 35f);
-            m_storageOutput2.backgroundSprite = "";
+            const float boxWidth = 160f, boxHeight = 35f, rowStep = 43f;
+            const float subWidth = 130f, subHeight = 28f, subArrow = 18f;
+            const float choiceHeight = 30f, orHeight = 16f;
+            bool choice = choiceCount > 1;
+            bool twoRows = twoInputs || twoOutputs;
+            float outputHeight = twoOutputs ? rowStep + boxHeight : boxHeight;
+            float choicesHeight = choiceCount * choiceHeight + (choiceCount - 1) * orHeight;
+            float height = choice ? Mathf.Max(choicesHeight, outputHeight) : twoRows ? rowStep + boxHeight : 37f;
+            float middle = choice || twoRows ? (height - boxHeight) / 2f : -0.5f;
+            float outputTop = twoOutputs ? (height - outputHeight) / 2f : middle;
 
-            m_output2Sprite = gameObject.transform.Find("ResourceIconOutput").GetComponent<UISprite>();
-            m_output2Sprite.name = "ResourceIconOutput2";
-            m_output2Sprite.relativePosition = new Vector3(2f, 2f);
-            m_output2Sprite.size = new Vector2(30f, 30f);
+            const float lineGap = 14f;
+            float fullHeight = secondLine ? height + lineGap + boxHeight : height;
+            m_inputOutputSection.height = fullHeight + 8f;
+            m_layout.height = fullHeight + 8f;
+            m_inputSection.height = fullHeight;
+            m_outputSection.height = fullHeight;
 
-            m_output2Buffer = gameObject.transform.Find("OutputBuffer").GetComponent<UIProgressBar>();
-            m_output2Buffer.name = "Output2Buffer";
-            m_output2Buffer.relativePosition = new Vector3(62f, -62f);
-            m_output2Buffer.size = new Vector2(35f, 160f);
-            m_output2Buffer.color = m_output1Buffer.color;
+            float lineTop = height + lineGap;
+            m_lineInput.panel.isVisible = secondLine;
+            m_lineInput.Place(16f, lineTop, boxWidth, boxHeight, 0.8125f);
+            m_lineOutput.panel.isVisible = secondLine;
+            m_lineOutput.Place(-1f, lineTop, boxWidth, boxHeight, 0.8125f);
+            float[] lineArrowRights = [18f, 201f, 185f];
+            for (int i = 0; i < m_lineArrows.Length; i++)
+            {
+                m_lineArrows[i].isVisible = secondLine;
+                PlaceArrow(m_lineArrows[i], lineArrowRights[i], lineTop + boxHeight / 2f, 26f, 26f);
+            }
 
-            m_output2Label = gameObject.transform.Find("StorageOutputLabel").GetComponent<UILabel>();
-            m_output2Label.name = "StorageOutput2Label";
-            m_output2Label.relativePosition = new Vector3(34f, -1.5f);
-            m_output2Label.textScale = 0.8125f;
-            m_output2Label.textAlignment = UIHorizontalAlignment.Left;
+            m_input2.panel.isVisible = twoInputs || choiceCount > 1;
+            m_input3.panel.isVisible = choiceCount > 2;
+            m_or1.isVisible = choiceCount > 1;
+            m_or2.isVisible = choiceCount > 2;
+            if (choice)
+            {
+                float top = (height - choicesHeight) / 2f;
+                m_input1.Place(16f, top, boxWidth, choiceHeight, 0.8125f);
+                m_input2.Place(16f, top + choiceHeight + orHeight, boxWidth, choiceHeight, 0.8125f);
+                m_input3.Place(16f, top + 2f * (choiceHeight + orHeight), boxWidth, choiceHeight, 0.8125f);
+                m_or1.relativePosition = new Vector3(16f, top + choiceHeight);
+                m_or2.relativePosition = new Vector3(16f, top + 2f * choiceHeight + orHeight);
+            }
+            else
+            {
+                m_input1.Place(16f, twoInputs ? 0f : middle, boxWidth, boxHeight, 0.8125f);
+                m_input2.Place(16f, rowStep, boxWidth, boxHeight, 0.8125f);
+            }
+            m_mainOutput.Place(-1f, outputTop, boxWidth, boxHeight, 0.8125f);
+            m_subOutput.panel.isVisible = twoOutputs;
+            m_subOutput.Place(-1f, outputTop + rowStep + (boxHeight - subHeight) / 2f, subWidth, subHeight, 0.6875f);
+
+            float arrowHeight = choice ? height - 20f : twoRows ? 56f : 26f;
+            // each input has its own arrow
+            UIPanel[] inputPanels = [m_input1.panel, m_input2.panel, m_input3.panel];
+            int inputCount = twoInputs ? 2 : choiceCount;
+            for (int i = 0; i < m_inputArrows.Length; i++)
+            {
+                m_inputArrows[i].isVisible = i < inputCount;
+                PlaceArrow(m_inputArrows[i], 18f, inputPanels[i].relativePosition.y + inputPanels[i].height / 2f, 26f, 26f);
+            }
+            PlaceArrow(m_arrow2, 201f, height / 2f, 26f, arrowHeight);
+            PlaceArrow(m_arrow3, 185f, outputTop + boxHeight / 2f, 26f, 26f);
+            m_arrow4.isVisible = twoOutputs;
+            PlaceArrow(m_arrow4, subWidth - 1f + subArrow, outputTop + rowStep + boxHeight / 2f, subArrow, subArrow);
+        }
+
+        private static UISprite CloneArrow(UISprite arrow, string newName)
+        {
+            UISprite clone = Instantiate(arrow.gameObject, arrow.transform.parent, false).GetComponent<UISprite>();
+            clone.name = newName;
+            return clone;
+        }
+
+        private UILabel AddOrLabel(string labelName)
+        {
+            UILabel label = m_inputSection.AddUIComponent<UILabel>();
+            label.name = labelName;
+            label.font = m_Type.font;
+            label.textScale = 0.75f;
+            label.autoSize = false;
+            label.size = new Vector2(160f, 16f);
+            label.textAlignment = UIHorizontalAlignment.Center;
+            label.verticalAlignment = UIVerticalAlignment.Middle;
+            label.text = "or";
+            label.isVisible = false;
+            return label;
+        }
+
+        // the arrows are turned by 90 degrees around their top left corner, so x is the right side on the screen and the size is (height, width)
+        private static void PlaceArrow(UISprite arrow, float right, float centerY, float width, float height)
+        {
+            arrow.size = new Vector2(height, width);
+            arrow.relativePosition = new Vector3(right, centerY - height / 2f);
+        }
+
+        private void SetResource(ResourceBox box, CustomTransferReason.Reason reason, int amount, int capacity)
+        {
+            bool known = reason != CustomTransferReason.Reason.None;
+            box.sprite.isVisible = known;
+            box.buffer.value = known ? IndustryWorldInfoPanel.SafelyNormalize(amount, capacity) : 0f;
+            box.SetName(known ? UILabelUtils.GetResourceName(reason) : string.Empty);
+            if (!known)
+            {
+                box.panel.tooltip = string.Empty;
+                return;
+            }
+            box.sprite.atlas = GetResourceAtlas(reason);
+            box.sprite.spriteName = AtlasUtils.GetSpriteName(reason);
+            box.buffer.progressColor = Managers.ResourceColors.Get((TransferManager.TransferReason)reason);
+            box.panel.tooltip = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), IndustryWorldInfoPanel.FormatResource((uint)amount), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)capacity, (TransferManager.TransferReason)reason));
+        }
+
+        /// <summary>One resource in the production row: the bar that shows how full the storage is, with the icon and the name on it.</summary>
+        private sealed class ResourceBox
+        {
+            public readonly UIPanel panel;
+            public readonly UISprite sprite;
+            public readonly UIProgressBar buffer;
+            public readonly UILabel label;
+            private float m_textScale;
+            private string m_name;
+
+            public ResourceBox(UIPanel panel, string newName)
+            {
+                this.panel = panel;
+                sprite = panel.GetComponentInChildren<UISprite>();
+                buffer = panel.GetComponentInChildren<UIProgressBar>();
+                label = panel.GetComponentInChildren<UILabel>();
+                foreach (UIComponent part in new UIComponent[] { panel, sprite, buffer, label })
+                {
+                    part.anchor = UIAnchorStyle.None;
+                    if (newName != null)
+                    {
+                        part.name = newName + part.GetType().Name;
+                    }
+                }
+                label.autoSize = false;
+                label.autoHeight = false;
+                label.wordWrap = true;
+                label.padding = new RectOffset(0, 0, 0, 0);
+                label.verticalAlignment = UIVerticalAlignment.Middle;
+            }
+
+            public void Place(float x, float y, float width, float height, float textScale)
+            {
+                panel.relativePosition = new Vector3(x, y);
+                if (panel.size == new Vector2(width, height) && m_textScale == textScale)
+                {
+                    return;
+                }
+                panel.size = new Vector2(width, height);
+                // the bar is turned by 90 degrees around its center, so its size is (height, width)
+                buffer.size = new Vector2(height, width);
+                buffer.relativePosition = new Vector3((width - height) / 2f, (height - width) / 2f);
+                float icon = height - 5f;
+                sprite.size = new Vector2(icon, icon);
+                sprite.relativePosition = new Vector3(2f, 2f);
+                label.size = new Vector2(width - icon - 8f, height);
+                label.relativePosition = new Vector3(icon + 4f, 0f);
+                m_textScale = textScale;
+                m_name = null;
+            }
+
+            public void SetName(string name)
+            {
+                if (name != m_name)
+                {
+                    UILabelUtils.SetFittedText(label, name, m_textScale, label.width, label.height);
+                    m_name = name;
+                }
+            }
         }
 
         private UITextureAtlas GetResourceAtlas(CustomTransferReason.Reason reason)
@@ -1164,7 +1094,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             {
                 if ((CustomTransferReason.Reason)reason >= CustomTransferReason.Reason.MealsDeliveryLow)
                 {
-                    return TransferManagerExtended.Util.TextureUtils.GetAtlas("IndustriesMeetsSunsetHarborAtlas");
+                    return TextureUtils.GetAtlas("IndustriesMeetsSunsetHarborAtlas");
                 }
             }
             return UITextures.InGameAtlas;
