@@ -68,9 +68,17 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             public byte GetBestAvailableQuality(TransferManager.TransferReason reason, int threshold = 8000)
             {
                 var buckets = GetQualityBuckets(reason);
-                for (byte q = 2; q >= 0; q--)
-                    if (buckets[q] >= threshold) return q;
-                return 0;
+                for (int q = 2; q >= 0; q--)
+                {
+                    if (buckets[q] >= threshold) return (byte)q;
+                }
+                // nothing reaches the threshold, use the bucket with the most stock
+                int best = 0;
+                for (int q = 1; q <= 2; q++)
+                {
+                    if (buckets[q] > buckets[best]) best = q;
+                }
+                return (byte)best;
             }
         }
 

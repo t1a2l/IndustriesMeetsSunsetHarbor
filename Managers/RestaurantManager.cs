@@ -71,24 +71,26 @@ namespace IndustriesMeetsSunsetHarbor.Managers
 
         public static bool IsCitizenWaitingForDelivery(uint citizenId)
         {
-            bool found = false;
             foreach(var restaurantDelivery in RestaurantsDeliveries)
             {
-                var restaurantDeliveryList = restaurantDelivery.Value;
-                found = restaurantDeliveryList.Exists(item => item.citizenId == citizenId);
+                if (restaurantDelivery.Value.Exists(item => item.citizenId == citizenId))
+                {
+                    return true;
+                }
             }
-            return found;
+            return false;
         }
 
         public static bool IsBuildingWaitingForDelivery(ushort buildingId)
         {
-            bool found = false;
             foreach(var restaurantDelivery in RestaurantsDeliveries)
             {
-                var restaurantDeliveryList = restaurantDelivery.Value;
-                found = restaurantDeliveryList.Exists(item => item.buildingId == buildingId);
+                if (restaurantDelivery.Value.Exists(item => item.buildingId == buildingId))
+                {
+                    return true;
+                }
             }
-            return found;
+            return false;
         }
     }
 }

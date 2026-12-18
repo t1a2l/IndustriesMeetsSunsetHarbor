@@ -100,13 +100,13 @@ namespace IndustriesMeetsSunsetHarbor
             {
                 var group = helper.AddGroup("Industries meets Sunset Harbor Mod");
 
-                group.AddSlider("Delivery Chance", 0.0f, 100.0f, 5.0f, 50.0f, sel =>
+                group.AddSlider("Delivery Chance", 0.0f, 100.0f, 5.0f, DeliveryChance, sel =>
                 {
                     DeliveryChance = sel;
                     ModSettings.Save();
                 });
 
-                group.AddSlider("Visit Chance", 0.0f, 100.0f, 5.0f, 50.0f, sel =>
+                group.AddSlider("Visit Chance", 0.0f, 100.0f, 5.0f, VisitChance, sel =>
                 {
                     VisitChance = sel;
                     ModSettings.Save();

@@ -60,9 +60,9 @@ namespace IndustriesMeetsSunsetHarbor.Serializer
                                     break;
                                 }
 
-                                CheckStartTuple("MarketBuffersSerializer", SaveGameFileVersion, Data, ref Index);
+                                CheckStartTuple("AquacultureExtractorSerializer", SaveGameFileVersion, Data, ref Index);
                                 AquacultureExtractorSerializer.LoadData(SaveGameFileVersion, Data, ref Index);
-                                CheckEndTuple("MarketBuffersSerializer", SaveGameFileVersion, Data, ref Index);
+                                CheckEndTuple("AquacultureExtractorSerializer", SaveGameFileVersion, Data, ref Index);
 
                                 if(Index == Data.Length)
                                 {

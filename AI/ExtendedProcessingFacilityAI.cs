@@ -555,7 +555,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 int m_customBuffer1 = (int)custom_buffers.Get((int)material);
                 amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer1, inputBufferSize1 - m_customBuffer1);
                 m_customBuffer1 += amountDelta;
-                custom_buffers.Add((int)material, m_customBuffer1);
+                custom_buffers.Set((int)material, m_customBuffer1);
             }
             else if (Array.IndexOf(m_inputResource2, material) != -1)
             {
@@ -563,7 +563,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 int m_customBuffer2 = (int)custom_buffers.Get((int)material);
                 amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer2, inputBufferSize2 - m_customBuffer2);
                 m_customBuffer2 += amountDelta;
-                custom_buffers.Add((int)material, m_customBuffer2);
+                custom_buffers.Set((int)material, m_customBuffer2);
             }
             else if (Array.IndexOf(m_inputResource3, material) != -1)
             {
@@ -571,7 +571,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 int m_customBuffer3 = (int)custom_buffers.Get((int)material);
                 amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer3, inputBufferSize3 - m_customBuffer3);
                 m_customBuffer3 += amountDelta;
-                custom_buffers.Add((int)material, m_customBuffer3);
+                custom_buffers.Set((int)material, m_customBuffer3);
             }
             else if (Array.IndexOf(m_inputResource4, material) != -1)
             {
@@ -579,7 +579,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 int m_customBuffer4 = (int)custom_buffers.Get((int)material);
                 amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer4, inputBufferSize4 - m_customBuffer4);
                 m_customBuffer4 += amountDelta;
-                custom_buffers.Add((int)material, m_customBuffer4);
+                custom_buffers.Set((int)material, m_customBuffer4);
             }
             else if (Array.IndexOf(m_inputResource5, material) != -1)
             {
@@ -587,7 +587,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 int m_customBuffer5 = (int)custom_buffers.Get((int)material);
                 amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer5, inputBufferSize5 - m_customBuffer5);
                 m_customBuffer5 += amountDelta;
-                custom_buffers.Add((int)material, m_customBuffer5);
+                custom_buffers.Set((int)material, m_customBuffer5);
             }
             else if (Array.IndexOf(m_inputResource6, material) != -1)
             {
@@ -595,7 +595,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 int m_customBuffer6 = (int)custom_buffers.Get((int)material);
                 amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer6, inputBufferSize6 - m_customBuffer6);
                 m_customBuffer6 += amountDelta;
-                custom_buffers.Add((int)material, m_customBuffer6);
+                custom_buffers.Set((int)material, m_customBuffer6);
             }
             else if (Array.IndexOf(m_inputResource7, material) != -1)
             {
@@ -603,7 +603,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 int m_customBuffer7 = (int)custom_buffers.Get((int)material);
                 amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer7, inputBufferSize7 - m_customBuffer7);
                 m_customBuffer7 += amountDelta;
-                custom_buffers.Add((int)material, m_customBuffer7);
+                custom_buffers.Set((int)material, m_customBuffer7);
             }
             else if (Array.IndexOf(m_inputResource8, material) != -1)
             {
@@ -611,7 +611,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 int m_customBuffer8 = (int)custom_buffers.Get((int)material);
                 amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer8, inputBufferSize8 - m_customBuffer8);
                 m_customBuffer8 += amountDelta;
-                custom_buffers.Add((int)material, m_customBuffer8);
+                custom_buffers.Set((int)material, m_customBuffer8);
             }
             else if (material == (TransferManager.TransferReason)m_outputResource1)
             {
@@ -619,7 +619,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 int m_customBuffer9 = (int)custom_buffers.Get((int)material);
                 amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer9, outputBufferSize9 - m_customBuffer9);
                 m_customBuffer9 += amountDelta;
-                custom_buffers.Add((int)material, m_customBuffer9);
+                custom_buffers.Set((int)material, m_customBuffer9);
                 if (amountDelta < 0 && IsUniqueMaterialType(material))
                 {
                     byte dispatchQuality = custom_buffers.GetBestAvailableQuality(material);
@@ -646,7 +646,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 int m_customBuffer10 = (int)custom_buffers.Get((int)material);
                 amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer10, outputBufferSize10 - m_customBuffer10);
                 m_customBuffer10 += amountDelta;
-                custom_buffers.Add((int)material, m_customBuffer10);
+                custom_buffers.Set((int)material, m_customBuffer10);
             }
             else
             {
