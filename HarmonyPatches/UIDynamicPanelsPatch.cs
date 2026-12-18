@@ -156,7 +156,6 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                     }
                 }
                 var main_panel = newFarmingComp.Find<UIPanel>("(Library) FarmingWorldInfoPanel");
-                main_panel.height = 475;
                 main_panel.cachedName = "(Library) FarmingWorldInfoPanel";
                 typeof(DynamicPanelInfo).GetField("m_PanelRoot", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(dynamicPanelInfo, main_panel);
             }
