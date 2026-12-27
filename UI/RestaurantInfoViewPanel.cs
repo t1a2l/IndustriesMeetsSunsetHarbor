@@ -25,10 +25,10 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 UILabel roadCoverageLabel = Find<UILabel>("RoadCoverage");
                 buildingLabel.text = "Restaurants";
                 roadCoverageLabel.text = "Customers and Orders";
-                uISprite.color = Singleton<InfoManager>.instance.m_properties.m_modeProperties[41].m_activeColor;
-                uISprite2.color = Singleton<InfoManager>.instance.m_properties.m_modeProperties[41].m_inactiveColor;
+                uISprite.color = Singleton<InfoManager>.instance.m_properties.m_modeProperties[(int)RestaurantInfo.Mode].m_activeColor;
+                uISprite2.color = Singleton<InfoManager>.instance.m_properties.m_modeProperties[(int)RestaurantInfo.Mode].m_inactiveColor;
                 UITextureSprite uITextureSprite = Find<UITextureSprite>("CoverageGradient");
-                uITextureSprite.renderMaterial.SetColor("_ColorB", Singleton<InfoManager>.instance.m_properties.m_modeProperties[41].m_targetColor);
+                uITextureSprite.renderMaterial.SetColor("_ColorB", Singleton<InfoManager>.instance.m_properties.m_modeProperties[(int)RestaurantInfo.Mode].m_targetColor);
                 uITextureSprite.renderMaterial.SetColor("_ColorA", Singleton<InfoManager>.instance.m_properties.m_neutralColor);
                 uITextureSprite.relativePosition = new UnityEngine.Vector3(250, 50);
                 UILabel highLabel = Find<UILabel>("High");

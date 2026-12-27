@@ -1,5 +1,6 @@
 using ColossalFramework;
 using HarmonyLib;
+using IndustriesMeetsSunsetHarbor.Utils;
 using static InfoManager;
 using ColossalFramework.UI;
 
@@ -12,7 +13,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         [HarmonyPrefix]
         public static bool SetMode(InfoMode mode, SubInfoMode subMode, ref InfoMode ___m_currentMode, ref SubInfoMode ___m_currentSubMode)
         {
-            if (mode == (InfoMode)43 && subMode == SubInfoMode.Default)
+            if (mode == RestaurantInfo.Mode && subMode == SubInfoMode.Default)
             {
                 ___m_currentMode = mode;
                 ___m_currentSubMode = subMode;
@@ -32,11 +33,11 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             }
             if (___m_currentMode != mode)
             {
-                if (___m_currentMode == (InfoMode)43)
+                if (___m_currentMode == RestaurantInfo.Mode)
                 {
                     UIView.library.Hide("RestaurantInfoViewPanel");
                 }
-                if(mode == (InfoMode)43)
+                if(mode == RestaurantInfo.Mode)
                 {
                     UIView.library.Show("RestaurantInfoViewPanel", bringToFront: true, onlyWhenInvisible: true);
                     return false;
@@ -49,7 +50,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         [HarmonyPrefix]
         public static bool IsInfoModeAvailable(InfoMode mode, ref bool __result)
         {
-            if(mode == (InfoMode)43)
+            if(mode == RestaurantInfo.Mode)
             {
                 __result = true;
                 return false;

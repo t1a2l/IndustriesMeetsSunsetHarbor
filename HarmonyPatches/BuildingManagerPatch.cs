@@ -15,8 +15,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         public static void Awake(BuildingManager __instance, ref FastList<ushort>[] ___m_areaBuildings, ref FastList<ushort>[] ___m_serviceBuildings)
         {
             Array.Resize(ref ___m_areaBuildings, 4640);
-            Array.Resize(ref ___m_serviceBuildings, 20);
-            ___m_serviceBuildings[19] = new FastList<ushort>();
+            Array.Resize(ref ___m_serviceBuildings, 21);
+            ___m_serviceBuildings[20] = new FastList<ushort>();
         }
 
         [HarmonyPatch(typeof(BuildingManager), "CreateBuilding")]
@@ -57,9 +57,9 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                         if (aquacultureFarmId == 0 || aquacultureFarmId == building)
                         {
                             var newAquacultureFarmId = AquacultureFarmManager.GetClosestAquacultureFarm(aquacultureExtractorId);
-                            if (newAquacultureFarmId != 0)
+                            if (newAquacultureFarmId != 0 && AquacultureFarmManager.AquacultureFarms.TryGetValue(newAquacultureFarmId, out var newFarmExtractors))
                             {
-                                AquacultureFarmManager.AquacultureFarms[newAquacultureFarmId].Add(aquacultureExtractorId);
+                                newFarmExtractors.Add(aquacultureExtractorId);
                             }
                             else
                             {

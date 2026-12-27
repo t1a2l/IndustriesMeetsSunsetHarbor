@@ -2,6 +2,7 @@ using ColossalFramework;
 using HarmonyLib;
 using IndustriesMeetsSunsetHarbor.Managers;
 using IndustriesMeetsSunsetHarbor.AI;
+using IndustriesMeetsSunsetHarbor.Utils;
 using UnityEngine;
 
 namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
@@ -13,7 +14,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         [HarmonyPrefix]
         public static bool GetColor(ushort buildingID, ref Building data, InfoManager.InfoMode infoMode, InfoManager.SubInfoMode subInfoMode, ref Color __result)
         {
-            if (infoMode == (InfoManager.InfoMode)41 && data.Info.GetAI() is not RestaurantAI)
+            if (infoMode == RestaurantInfo.Mode && data.Info.GetAI() is not RestaurantAI)
             {
                 var waiting_delivery = RestaurantManager.IsBuildingWaitingForDelivery(buildingID);
                 if (waiting_delivery)

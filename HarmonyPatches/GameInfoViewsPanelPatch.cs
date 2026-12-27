@@ -1,5 +1,6 @@
 using ColossalFramework;
 using HarmonyLib;
+using IndustriesMeetsSunsetHarbor.Utils;
 using ColossalFramework.UI;
 using UnityEngine;
 using System.Reflection;
@@ -23,20 +24,26 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         [HarmonyPrefix]
         public static bool RefreshPanel(GameInfoViewsPanel __instance, ref PositionData<InfoManager.InfoMode>[] ___kResources, ref int[] ___m_buttonToResource, ref int[] ___m_resourceToButton)
         {
-            ___m_buttonToResource = new int[39];
-            ___m_resourceToButton = new int[39];
-            Array.Resize(ref ___kResources, 39);
+            // RefreshPanel runs more than once, add the restaurant entry only the first time
+            int vanillaCount = ___kResources.Length;
+            if (___kResources[vanillaCount - 1].enumValue != RestaurantInfo.Mode)
+            {
+                Array.Resize(ref ___kResources, vanillaCount + 1);
+                ___kResources[vanillaCount].enumName = "Restaurant";
+                ___kResources[vanillaCount].enumCategory = "Game";
+                ___kResources[vanillaCount].index = vanillaCount;
+                ___kResources[vanillaCount].enumValue = RestaurantInfo.Mode;
+            }
+            int restaurantIndex = ___kResources.Length - 1;
+            ___m_buttonToResource = new int[___kResources.Length];
+            ___m_resourceToButton = new int[___kResources.Length];
             __instance.CleanPanel();
             UIButton uIButton = null;
             int num = 0;
             for (int i = 0; i < ___kResources.Length; i++)
             {
-                if (i == 38)
+                if (i == restaurantIndex)
                 {
-                    ___kResources[i].enumName = "Restaurant";
-                    ___kResources[i].enumCategory = "Game";
-                    ___kResources[i].index = 38;
-                    ___kResources[i].enumValue = (InfoManager.InfoMode)41;
                     uIButton = InfoViewsPanelSpawnButtonEntry(__instance, "Restaurant", "InfoIcon", "INFOVIEWS", num, true);
                     ___m_buttonToResource[num] = i;
                     ___m_resourceToButton[i] = num;
@@ -71,9 +78,10 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 if (Singleton<InfoManager>.instance.NextMode != ___m_cachedMode)
                 {
                     ___m_cachedMode = Singleton<InfoManager>.instance.NextMode;
-                    if (___m_cachedMode == (InfoManager.InfoMode)41)
+                    if (___m_cachedMode == RestaurantInfo.Mode)
                     {
-                        ___m_cachedIndex = 38;
+                        // the restaurant entry is always the last one
+                        ___m_cachedIndex = ___m_resourceToButton.Length - 1;
                     }
                     else
                     {

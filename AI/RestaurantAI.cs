@@ -108,12 +108,6 @@ namespace IndustriesMeetsSunsetHarbor.AI
 
         public VehicleInfo delivery_vehicle;
 
-        public DateTime CurrentGameTime;
-
-        public DateTime WaitForMealTimer;
-
-        public DateTime WaitingForDeliveryVehicleTimer;
-
         [CustomizableProperty("Input Resource 1")]
         public CustomTransferReason.Reason m_inputResource1 = CustomTransferReason.Reason.BeverageProducts;
 
@@ -150,6 +144,14 @@ namespace IndustriesMeetsSunsetHarbor.AI
 
         public override Color GetColor(ushort buildingID, ref Building data, InfoManager.InfoMode infoMode, InfoManager.SubInfoMode subInfoMode)
         {
+            if (infoMode == RestaurantInfo.Mode)
+            {
+                if ((data.m_flags & Building.Flags.Active) != 0)
+                {
+                    return Singleton<InfoManager>.instance.m_properties.m_modeProperties[(int)infoMode].m_activeColor;
+                }
+                return Singleton<InfoManager>.instance.m_properties.m_modeProperties[(int)infoMode].m_inactiveColor;
+            }
             switch (infoMode)
             {
                 case InfoManager.InfoMode.Connections:
@@ -274,12 +276,6 @@ namespace IndustriesMeetsSunsetHarbor.AI
                     int noiseAccumulation = m_noiseAccumulation;
                     return CommonBuildingAI.GetNoisePollutionColor(noiseAccumulation);
                 }
-                case (InfoManager.InfoMode)41: // Restaurant Info
-                    if ((data.m_flags & Building.Flags.Active) != 0)
-                    {
-                        return Singleton<InfoManager>.instance.m_properties.m_modeProperties[(int)infoMode].m_activeColor;
-                    }
-                    return Singleton<InfoManager>.instance.m_properties.m_modeProperties[(int)infoMode].m_inactiveColor;
                 default:
                     return base.GetColor(buildingID, ref data, infoMode, subInfoMode);
             }
@@ -301,7 +297,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
 
         public override void GetPlacementInfoMode(out InfoManager.InfoMode mode, out InfoManager.SubInfoMode subMode, float elevation)
         {
-            mode = (InfoManager.InfoMode)41;
+            mode = RestaurantInfo.Mode;
             subMode = InfoManager.SubInfoMode.Default;
         }
 
@@ -362,7 +358,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
         {
             base.SimulationStep(buildingID, ref buildingData, ref frameData);
             CalculateRestaurantIncome(buildingID, ref buildingData);
-            CurrentGameTime = SimulationManager.instance.m_currentGameTime;
+            var CurrentGameTime = SimulationManager.instance.m_currentGameTime;
             var RestaurantSitDown = RestaurantManager.GetRestaurantSitDownsList(buildingID);
             foreach (var item in RestaurantSitDown.ToList())
             {
@@ -399,13 +395,13 @@ namespace IndustriesMeetsSunsetHarbor.AI
             base.CalculateOwnVehicles(buildingID, ref buildingData, (TransferManager.TransferReason)m_outputResource1, ref count, ref cargo, ref capacity, ref outside);
             if (count < m_DeliveryVehicleCount)
             {
-                WaitingForDeliveryVehicleTimer = SimulationManager.instance.m_currentGameTime.AddMinutes(30);
+                RestaurantManager.SetWaitingForDeliveryVehicleTimer(buildingID, CurrentGameTime.AddMinutes(30));
             }
             else
             {
                 // no delivery vehicles avaliable 
                 var DeliveriesList = RestaurantManager.GetRestaurantDeliveriesList(buildingID);
-                if (CurrentGameTime >= WaitingForDeliveryVehicleTimer && !IsNextDay())
+                if (CurrentGameTime >= RestaurantManager.GetWaitingForDeliveryVehicleTimer(buildingID) && !IsNextDay())
                 {
                     // 30 minutes have passed clear all deliveries with no vehicle assigned to them
                     DeliveriesList.RemoveAll(item => item.deliveryVehicleId == 0);
@@ -467,14 +463,14 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 var outside = 0;
                 base.CalculateOwnVehicles(buildingID, ref data, material, ref count, ref cargo, ref capacity, ref outside);
                 // check if we got to the number of orders the vehicle can carry and that not all vehicles are out
-                if (delivery_vehicle != null && !CheckIfDeliveryOrderInProgress(buildingID) && count < m_DeliveryVehicleCount)
+                // get a list of indexes where vehicle id is 0 and a meal was cooked and building and citizen exist
+                var DeliveriesWithNoVehicleIndexList = Enumerable.Range(0, DeliveriesList.Count).Where(i => DeliveriesList[i].deliveryVehicleId == 0 && DeliveriesList[i].mealCooked == true && DeliveriesList[i].buildingId != 0 && DeliveriesList[i].citizenId != 0).ToList();
+                // only send a vehicle when there is a cooked meal for it to take
+                if (delivery_vehicle != null && DeliveriesWithNoVehicleIndexList.Count > 0 && !CheckIfDeliveryOrderInProgress(buildingID) && count < m_DeliveryVehicleCount)
                 {
                     Array16<Vehicle> vehicles = Singleton<VehicleManager>.instance.m_vehicles;
                     if (Singleton<VehicleManager>.instance.CreateVehicle(out var vehicle, ref Singleton<SimulationManager>.instance.m_randomizer, delivery_vehicle, data.m_position, material, transferToSource: false, transferToTarget: true))
                     {
-                        // get a list of indexes where vehicle id is 0 and a meal was cooked and building and citizen exist
-                        var DeliveriesWithNoVehicleIndexList = Enumerable.Range(0, DeliveriesList.Count).Where(i => DeliveriesList[i].deliveryVehicleId == 0 && DeliveriesList[i].mealCooked == true && DeliveriesList[i].buildingId != 0 && DeliveriesList[i].citizenId != 0).ToList();
-
                         var first_delivery = false;
                         RestaurantManager.RestaurantDeliveryData deliveryData = new()
                         {
@@ -1148,7 +1144,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
         {
             CitizenManager instance = Singleton<CitizenManager>.instance;
             BuildingManager instance2 = Singleton<BuildingManager>.instance;
-            var citizen_data = instance.m_citizens.m_buffer[citizen];
+            ref Citizen citizen_data = ref instance.m_citizens.m_buffer[citizen];
             uint containingUnit = citizen_data.GetContainingUnit(citizen, instance2.m_buildings.m_buffer[citizen_data.m_homeBuilding].m_citizenUnits, CitizenUnit.Flags.Home);
             var buf = CustomBuffersManager.GetCustomBuffer(buildingID);
             if (containingUnit != 0)

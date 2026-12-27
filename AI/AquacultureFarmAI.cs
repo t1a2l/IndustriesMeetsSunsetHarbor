@@ -340,9 +340,9 @@ namespace IndustriesMeetsSunsetHarbor.AI
             int num = 0;
             int num2 = 0;
             int num3 = 0;
-            if (AquacultureFarmManager.AquacultureFarms != null && AquacultureFarmManager.AquacultureFarms[buildingID].Count > 0)
+            if (AquacultureFarmManager.AquacultureFarms != null && AquacultureFarmManager.AquacultureFarms.TryGetValue(buildingID, out var farmExtractors) && farmExtractors.Count > 0)
             {
-                foreach (var aquacultureExtractorId in AquacultureFarmManager.AquacultureFarms[buildingID])
+                foreach (var aquacultureExtractorId in farmExtractors)
                 {
                     var building = BuildingManager.instance.m_buildings.m_buffer[aquacultureExtractorId];
                     //Vector3 position = buildingData.CalculatePosition(building.m_position);
@@ -350,7 +350,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                     num += Mathf.Clamp(pollution, 0, 128);
                     num3 = Mathf.Max(num3, water);
                 }
-                num2 = num / AquacultureFarmManager.AquacultureFarms[buildingID].Count;
+                num2 = num / farmExtractors.Count;
             }
             else
             {

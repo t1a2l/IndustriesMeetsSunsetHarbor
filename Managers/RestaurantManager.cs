@@ -27,16 +27,31 @@ namespace IndustriesMeetsSunsetHarbor.Managers
 
         public static Dictionary<ushort, List<RestaurantSitDownData>> RestaurantsSitDowns {get; private set;}
 
+        // per restaurant, when to drop deliveries that are still waiting for a vehicle (not saved)
+        public static Dictionary<ushort, DateTime> WaitingForDeliveryVehicleTimers {get; private set;}
+
         public static void Init()
         {
             RestaurantsDeliveries ??= [];
             RestaurantsSitDowns ??= [];
+            WaitingForDeliveryVehicleTimers ??= [];
         }
 
         public static void Deinit()
         {
             RestaurantsDeliveries = [];
             RestaurantsSitDowns = [];
+            WaitingForDeliveryVehicleTimers = [];
+        }
+
+        public static DateTime GetWaitingForDeliveryVehicleTimer(ushort buildingID)
+        {
+            return WaitingForDeliveryVehicleTimers.TryGetValue(buildingID, out DateTime timer) ? timer : DateTime.MinValue;
+        }
+
+        public static void SetWaitingForDeliveryVehicleTimer(ushort buildingID, DateTime timer)
+        {
+            WaitingForDeliveryVehicleTimers[buildingID] = timer;
         }
 
         public static List<RestaurantDeliveryData> GetRestaurantDeliveriesList(ushort buildingID)

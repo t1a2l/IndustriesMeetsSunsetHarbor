@@ -46,20 +46,33 @@ namespace IndustriesMeetsSunsetHarbor.UI
             var aquacultureFarmId = AquacultureFarmManager.GetAquacultureFarm(extractorId);
             LogHelper.Information("the aquacultureFarm id is: {0}, name is: {1}", aquacultureFarmId, IDToName(aquacultureFarmId));
             var aquacultureFarmsIds = AquacultureFarmManager.GetAquacultureFarmsIds(extractorId);
-            var chosenAquacultureFarmId = aquacultureFarmsIds[index];
-            if(aquacultureFarmId != 0) // if extractor already belong to other farm - remove it 
+            if (index < 0 || index >= aquacultureFarmsIds.Length)
             {
-                if(AquacultureFarmManager.AquacultureFarms.ContainsKey(aquacultureFarmId))
-                {
-                    AquacultureFarmManager.AquacultureFarms[aquacultureFarmId].Remove(extractorId);
-                    LogHelper.Information("extractor removed from list farm id - {0}, farm name: {1}", aquacultureFarmId, IDToName(aquacultureFarmId));
-                }
+                return;
             }
-            if(AquacultureFarmManager.AquacultureFarms.ContainsKey(chosenAquacultureFarmId)) // add extractor to new farm
+            var chosenAquacultureFarmId = aquacultureFarmsIds[index];
+            if (chosenAquacultureFarmId == aquacultureFarmId)
             {
-                AquacultureFarmManager.AquacultureFarms[chosenAquacultureFarmId].Add(extractorId);
-                LogHelper.Information("extractor add to list farm id - {0}, farm name: {1}", chosenAquacultureFarmId, IDToName(chosenAquacultureFarmId));
-            }         
+                return;
+            }
+            // the simulation thread reads these lists, so change them there
+            Singleton<SimulationManager>.instance.AddAction(() =>
+            {
+                if(aquacultureFarmId != 0) // if extractor already belong to other farm - remove it 
+                {
+                    if(AquacultureFarmManager.AquacultureFarms.TryGetValue(aquacultureFarmId, out var oldFarmExtractors))
+                    {
+                        oldFarmExtractors.Remove(extractorId);
+                        LogHelper.Information("extractor removed from list farm id - {0}, farm name: {1}", aquacultureFarmId, IDToName(aquacultureFarmId));
+                    }
+                }
+                if(AquacultureFarmManager.AquacultureFarms.TryGetValue(chosenAquacultureFarmId, out var newFarmExtractors)) // add extractor to new farm
+                {
+                    newFarmExtractors.Add(extractorId);
+                    AquacultureExtractorManager.AquacultureExtractorsWithNoFarm.Remove(extractorId);
+                    LogHelper.Information("extractor add to list farm id - {0}, farm name: {1}", chosenAquacultureFarmId, IDToName(chosenAquacultureFarmId));
+                }
+            });
         } 
 
         public static void ExtractorDropdownCheck()
@@ -81,10 +94,16 @@ namespace IndustriesMeetsSunsetHarbor.UI
                     if(aquacultureFarmID == 0)
                     {
                         aquacultureFarmID = AquacultureFarmManager.GetClosestAquacultureFarm(buildingID);
-                        if(AquacultureFarmManager.AquacultureFarms.ContainsKey(aquacultureFarmID))
+                        var closestFarmID = aquacultureFarmID;
+                        // the simulation thread reads these lists, so change them there
+                        Singleton<SimulationManager>.instance.AddAction(() =>
                         {
-                            AquacultureFarmManager.AquacultureFarms[aquacultureFarmID].Add(buildingID);
-                        }
+                            if(AquacultureFarmManager.GetAquacultureFarm(buildingID) == 0 && AquacultureFarmManager.AquacultureFarms.TryGetValue(closestFarmID, out var farmExtractors))
+                            {
+                                farmExtractors.Add(buildingID);
+                                AquacultureExtractorManager.AquacultureExtractorsWithNoFarm.Remove(buildingID);
+                            }
+                        });
                     }
                     var selectedIndex = Array.FindIndex<ushort>(aquacultureFarmsIds, item => item == aquacultureFarmID);
                     if(selectedIndex != -1)
@@ -107,12 +126,12 @@ namespace IndustriesMeetsSunsetHarbor.UI
             LogHelper.Information("_aquacultureFarmDropDown length befor clear: {0}", _aquacultureFarmDropDown.items.Length);
             if(_aquacultureFarmDropDown.items != null && _aquacultureFarmDropDown.items.Length > 0)
             {
-                _aquacultureFarmDropDown.items = new string[0];
+                _aquacultureFarmDropDown.items = [];
             }
             LogHelper.Information("_aquacultureFarmDropDown length after clear: {0}", _aquacultureFarmDropDown.items.Length);
             if(aquacultureFarmsIds != null && aquacultureFarmsIds.Length > 0)
             {
-                _aquacultureFarmDropDown.items = aquacultureFarmsIds.Select(x => IDToName(x)).ToArray();
+                _aquacultureFarmDropDown.items = [.. aquacultureFarmsIds.Select(x => IDToName(x))];
             }
         }
 

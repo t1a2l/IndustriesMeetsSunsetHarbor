@@ -1,6 +1,7 @@
 using ColossalFramework;
 using ColossalFramework.Math;
 using IndustriesMeetsSunsetHarbor.Managers;
+using IndustriesMeetsSunsetHarbor.Utils;
 using System;
 using UnityEngine;
 
@@ -18,7 +19,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
 
         public override Color GetColor(ushort vehicleID, ref Vehicle data, InfoManager.InfoMode infoMode, InfoManager.SubInfoMode subInfoMode)
         {
-            if (infoMode == (InfoManager.InfoMode)41)
+            if (infoMode == RestaurantInfo.Mode)
             {
                 return Singleton<InfoManager>.instance.m_properties.m_modeProperties[(int)infoMode].m_activeColor;
             }
@@ -490,13 +491,13 @@ namespace IndustriesMeetsSunsetHarbor.AI
         {
             BuildingManager b_instance = Singleton<BuildingManager>.instance;
             CitizenManager c_instance = Singleton<CitizenManager>.instance;
-            var targetBuilding = b_instance.m_buildings.m_buffer[target_building];
-            var citizen_data = c_instance.m_citizens.m_buffer[deliveryData.citizenId];
-            var citizen_unit_id = citizen_data.GetContainingUnit(target_building, targetBuilding.m_citizenUnits, CitizenUnit.Flags.Home);
-            var citizen_unit = c_instance.m_units.m_buffer[citizen_unit_id];
-            if(citizen_data.CurrentLocation != Citizen.Location.Moving)
+            ref Building targetBuilding = ref b_instance.m_buildings.m_buffer[target_building];
+            ref Citizen citizen_data = ref c_instance.m_citizens.m_buffer[deliveryData.citizenId];
+            uint citizen_unit_id = citizen_data.GetContainingUnit(deliveryData.citizenId, targetBuilding.m_citizenUnits, CitizenUnit.Flags.Home);
+            if (citizen_unit_id != 0 && citizen_data.CurrentLocation != Citizen.Location.Moving)
             {
-                citizen_unit.m_goods += (ushort)m_goodsMeal;
+                ref CitizenUnit citizen_unit = ref c_instance.m_units.m_buffer[citizen_unit_id];
+                citizen_unit.m_goods = (ushort)Mathf.Min(citizen_unit.m_goods + m_goodsMeal, ushort.MaxValue);
                 citizen_data.m_flags &= ~Citizen.Flags.NeedGoods;
                 vehicleData.m_transferSize -= 1;
             }

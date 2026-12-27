@@ -2,6 +2,7 @@ using ColossalFramework;
 using HarmonyLib;
 using IndustriesMeetsSunsetHarbor.Managers;
 using IndustriesMeetsSunsetHarbor.AI;
+using IndustriesMeetsSunsetHarbor.Utils;
 using System.Collections.Generic;
 using UnityEngine;
 using TransferManagerCore;
@@ -16,7 +17,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         public static bool FindVisitPlace(HumanAI __instance, uint citizenID, ushort sourceBuilding, TransferManager.TransferReason reason)
         {
             var citizen = Singleton<CitizenManager>.instance.m_citizens.m_buffer[citizenID];
-            if(IsShoppingReason(reason) && Citizen.GetAgeGroup(citizen.Age) == Citizen.AgeGroup.Senior || Citizen.GetAgeGroup(citizen.Age) == Citizen.AgeGroup.Adult || Citizen.GetAgeGroup(citizen.Age) == Citizen.AgeGroup.Young)
+            var ageGroup = Citizen.GetAgeGroup(citizen.Age);
+            if(IsShoppingReason(reason) && (ageGroup == Citizen.AgeGroup.Senior || ageGroup == Citizen.AgeGroup.Adult || ageGroup == Citizen.AgeGroup.Young))
             {
                 bool get_delivery = false;
                 var homeBuildingData = Singleton<BuildingManager>.instance.m_buildings.m_buffer[(int)sourceBuilding];
@@ -115,7 +117,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         [HarmonyPrefix]
         public static bool GetColor(ushort instanceID, ref CitizenInstance data, InfoManager.InfoMode infoMode, InfoManager.SubInfoMode subInfoMode, ref Color __result)
         {
-            if (infoMode == (InfoManager.InfoMode)41)
+            if (infoMode == RestaurantInfo.Mode)
             {
                 BuildingManager instance2 = Singleton<BuildingManager>.instance;
                 uint citizen = data.m_citizen;
