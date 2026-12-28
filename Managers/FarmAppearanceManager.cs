@@ -39,6 +39,11 @@ namespace IndustriesMeetsSunsetHarbor.Managers
 
         public static CustomTransferReason.Reason GetFieldProduct(string appearance)
         {
+            // before the greenhouses, as there are fruit greenhouses too
+            if (appearance.Contains("Fruit Field"))
+            {
+                return CustomTransferReason.Reason.Fruits;
+            }
             if (appearance.Contains("Corn") || appearance.Contains("Potato") || appearance.Contains("Green House") || appearance.Contains("Greenhouse"))
             {
                 return CustomTransferReason.Reason.Vegetables;
