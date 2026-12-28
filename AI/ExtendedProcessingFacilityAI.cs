@@ -1541,10 +1541,10 @@ namespace IndustriesMeetsSunsetHarbor.AI
 
         private static int[] GetLoadingOrder(CustomTransferReason.Reason[] outputs, int[] sizes, CustomBuffersManager.CustomBuffer customBuffer, int freeTrucks)
         {
-            return Enumerable.Range(0, outputs.Length)
+            return [.. Enumerable.Range(0, outputs.Length)
                 .Where(i => outputs[i] != CustomTransferReason.Reason.None && customBuffer.Get((int)outputs[i]) >= 8000)
                 .OrderByDescending(i => customBuffer.Get((int)outputs[i]) / sizes[i])
-                .Take(Mathf.Max(0, freeTrucks)).ToArray();
+                .Take(Mathf.Max(0, freeTrucks))];
         }
 
         private int GetSharedVehicleCount()

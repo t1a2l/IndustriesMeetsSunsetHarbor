@@ -61,19 +61,19 @@ namespace IndustriesMeetsSunsetHarbor.Managers
                 return buckets;
             }
 
-            public void AddQuality(TransferManager.TransferReason reason, byte quality, int amount)
+            public readonly void AddQuality(TransferManager.TransferReason reason, byte quality, int amount)
             {
                 var buckets = GetQualityBuckets(reason);
                 buckets[quality] = Mathf.Max(0, buckets[quality] + amount);
             }
 
-            public void RemoveQuality(TransferManager.TransferReason reason, byte quality, int amount)
+            public readonly void RemoveQuality(TransferManager.TransferReason reason, byte quality, int amount)
             {
                 var buckets = GetQualityBuckets(reason);
                 buckets[quality] = Mathf.Max(0, buckets[quality] - amount);
             }
 
-            public byte GetBestAvailableQuality(TransferManager.TransferReason reason, int threshold = 8000)
+            public readonly byte GetBestAvailableQuality(TransferManager.TransferReason reason, int threshold = 8000)
             {
                 var buckets = GetQualityBuckets(reason);
                 for (int q = 2; q >= 0; q--)

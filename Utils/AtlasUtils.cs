@@ -132,95 +132,52 @@ namespace IndustriesMeetsSunsetHarbor.Utils
                 return IndustryWorldInfoPanel.ResourceSpriteName((TransferManager.TransferReason)transferReason, isStorageBuilding);
             }
 
-            switch (transferReason)
+            return transferReason switch
             {
-                case Reason.Algae:
-                    return "Algae";
-                case Reason.Anchovy:
-                    return "Anchovy";
-                case Reason.BakedGoods:
-                    return "BakedGoods";
-                case Reason.BeverageProducts:
-                    return "BeverageProducts";
-                case Reason.CannedFish:
-                    return "CannedFish";
-                case Reason.Cars:
-                    return "Cars";
-                case Reason.ChemicalProducts:
-                    return "ChemicalProducts";
-                case Reason.Cloths:
-                    return "Cloths";
-                case Reason.Cotton:
-                    return "Cotton";
-                case Reason.Cows:
-                    return "Cows";
-                case Reason.ElectronicProducts:
-                    return "ElectronicProducts";
-                case Reason.FishMeal:
-                    return "FishMeal";
-                case Reason.FishOil:
-                    return "FishOil";
-                case Reason.FoodProducts:
-                    return "FoodProducts";
-                case Reason.Footwear:
-                    return "Footwear";
-                case Reason.Fruits:
-                    return "Fruits";
-                case Reason.Furnitures:
-                    return "Furnitures";
-                case Reason.HighlandCows:
-                    return "HighlandCows";
-                case Reason.HouseParts:
-                    return "HouseParts";
-                case Reason.IndustrialSteel:
-                    return "IndustrialSteel";
-                case Reason.Leather:
-                    return "Leather";
-                case Reason.LiquidConcentrates:
-                    return "LiquidConcentrates";
-                case Reason.Milk:
-                    return "Milk";
-                case Reason.Mussels:
-                    return "Mussels";
-                case Reason.PetroleumProducts:
-                    return "PetroleumProducts";
-                case Reason.Pigs:
-                    return "Pigs";
-                case Reason.Pork:
-                    return "Pork";
-                case Reason.PrintedProducts:
-                    return "PrintedProducts";
-                case Reason.ProcessedVegetableOil:
-                    return "ProcessedVegetableOil";
-                case Reason.RawHides:
-                    return "RawHides";
-                case Reason.Salmon:
-                    return "Salmon";
-                case Reason.Seaweed:
-                    return "Seaweed";
-                case Reason.Sheep:
-                    return "Sheep";
-                case Reason.Shellfish:
-                    return "Shellfish";
-                case Reason.Ship:
-                    return "Ship";
-                case Reason.TissuePaper:
-                    return "TissuePaper";
-                case Reason.Toys:
-                    return "Toys";
-                case Reason.Trout:
-                    return "Trout";
-                case Reason.Tuna:
-                    return "Tuna";
-                case Reason.Tupperware:
-                    return "Tupperware";
-                case Reason.Vegetables:
-                    return "Vegetables";
-                case Reason.Wool:
-                    return "Wool";
-                default:
-                    return "";
-            }
+                Reason.Algae => "Algae",
+                Reason.Anchovy => "Anchovy",
+                Reason.BakedGoods => "BakedGoods",
+                Reason.BeverageProducts => "BeverageProducts",
+                Reason.CannedFish => "CannedFish",
+                Reason.Cars => "Cars",
+                Reason.ChemicalProducts => "ChemicalProducts",
+                Reason.Cloths => "Cloths",
+                Reason.Cotton => "Cotton",
+                Reason.Cows => "Cows",
+                Reason.ElectronicProducts => "ElectronicProducts",
+                Reason.FishMeal => "FishMeal",
+                Reason.FishOil => "FishOil",
+                Reason.FoodProducts => "FoodProducts",
+                Reason.Footwear => "Footwear",
+                Reason.Fruits => "Fruits",
+                Reason.Furnitures => "Furnitures",
+                Reason.HighlandCows => "HighlandCows",
+                Reason.HouseParts => "HouseParts",
+                Reason.IndustrialSteel => "IndustrialSteel",
+                Reason.Leather => "Leather",
+                Reason.LiquidConcentrates => "LiquidConcentrates",
+                Reason.Milk => "Milk",
+                Reason.Mussels => "Mussels",
+                Reason.PetroleumProducts => "PetroleumProducts",
+                Reason.Pigs => "Pigs",
+                Reason.Pork => "Pork",
+                Reason.PrintedProducts => "PrintedProducts",
+                Reason.ProcessedVegetableOil => "ProcessedVegetableOil",
+                Reason.RawHides => "RawHides",
+                Reason.Salmon => "Salmon",
+                Reason.Seaweed => "Seaweed",
+                Reason.Sheep => "Sheep",
+                Reason.Shellfish => "Shellfish",
+                Reason.Ship => "Ship",
+                Reason.TissuePaper => "TissuePaper",
+                Reason.Toys => "Toys",
+                Reason.Trout => "Trout",
+                Reason.Tuna => "Tuna",
+                Reason.Tupperware => "Tupperware",
+                Reason.Vegetables => "Vegetables",
+                Reason.Wool => "Wool",
+                _ => "",
+            };
         }
     }
 }
