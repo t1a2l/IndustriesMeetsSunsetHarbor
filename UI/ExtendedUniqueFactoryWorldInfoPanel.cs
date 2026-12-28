@@ -547,11 +547,11 @@ namespace IndustriesMeetsSunsetHarbor.UI
                     capacity = extendedUniqueFactoryAI.GetInputBufferSize8(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
                 case "m_outputResource1":
-                    amount = (int)CustomBuffersManager.GetCustomBuffer(m_InstanceID.Building).Get((int)extendedUniqueFactoryAI.m_outputResource1);
+                    amount = (int)CustomBuffersManager.ReadCustomBuffer(m_InstanceID.Building).Get((int)extendedUniqueFactoryAI.m_outputResource1);
                     capacity = extendedUniqueFactoryAI.GetOutputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
                 case "m_outputResource2":
-                    amount = (int)CustomBuffersManager.GetCustomBuffer(m_InstanceID.Building).Get((int)extendedUniqueFactoryAI.m_outputResource2);
+                    amount = (int)CustomBuffersManager.ReadCustomBuffer(m_InstanceID.Building).Get((int)extendedUniqueFactoryAI.m_outputResource2);
                     capacity = extendedUniqueFactoryAI.GetOutputBufferSize2(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
                     break;
             }
@@ -561,7 +561,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
         private int GetInputBufferAmount(CustomTransferReason.Reason[] transferReasons)
         {
             int amount = 0;
-            var custom_buffers = CustomBuffersManager.GetCustomBuffer(m_InstanceID.Building);
+            var custom_buffers = CustomBuffersManager.ReadCustomBuffer(m_InstanceID.Building);
             if (transferReasons.Count(r => r != CustomTransferReason.Reason.None) != 0)
             {
                 foreach (var inputResource in transferReasons)
@@ -922,7 +922,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         private void UpdateSplitBuffers()
         {
-            var custom_buffers = CustomBuffersManager.GetCustomBuffer(m_InstanceID.Building);
+            var custom_buffers = CustomBuffersManager.ReadCustomBuffer(m_InstanceID.Building);
             foreach (var split in m_splitBuffers)
             {
                 // the alternatives share the capacity of their slot

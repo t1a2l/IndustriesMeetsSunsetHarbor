@@ -858,7 +858,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 m_inputOutputSection.isVisible = false;
                 return;
             }
-            var buffers = CustomBuffersManager.GetCustomBuffer(buildingID);
+            var buffers = CustomBuffersManager.ReadCustomBuffer(buildingID);
             var choices = ai.m_inputResource1.Where(r => r != CustomTransferReason.Reason.None).ToArray();
             var input1 = choices.Length > 0 ? choices[0] : CustomTransferReason.Reason.None;
             var input2 = ai.m_inputResource2.Where(r => r != CustomTransferReason.Reason.None).DefaultIfEmpty(CustomTransferReason.Reason.None).First();

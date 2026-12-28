@@ -75,6 +75,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             {
                 CustomBuffersManager.RemoveCustomBuffer(building);
             }
+
+            ResourceMarketManager.MarketBuffers.Remove(building);
         }
     }
 }

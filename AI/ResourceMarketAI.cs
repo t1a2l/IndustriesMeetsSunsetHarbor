@@ -57,8 +57,6 @@ namespace IndustriesMeetsSunsetHarbor.AI
 
         public bool isAmount = false;
 
-        int index = 0;
-
         public CustomTransferReason.Reason[] m_incomingResources =
         [
             CustomTransferReason.Reason.Fish,
@@ -302,7 +300,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
         public override void ModifyMaterialBuffer(ushort buildingID, ref Building data, TransferManager.TransferReason material, ref int amountDelta)
         {
             System.Random rnd = new();
-            index = rnd.Next(0, m_incomingResources.Length);
+            int index = rnd.Next(0, m_incomingResources.Length);
             switch (material)
             {
                 case TransferManager.TransferReason.Shopping:
@@ -334,7 +332,6 @@ namespace IndustriesMeetsSunsetHarbor.AI
                         {
                             if (material == (TransferManager.TransferReason)m_incomingResources[i])
                             {
-                                index = i;
                                 if (!ResourceMarketManager.MarketBuffers.ContainsKey(buildingID))
                                 {
                                     AddMarketBufferToBuildingData(buildingID);
@@ -428,10 +425,13 @@ namespace IndustriesMeetsSunsetHarbor.AI
             {
                 buildingData.m_finalImport = buildingData.m_tempImport;
                 buildingData.m_finalExport = buildingData.m_tempExport;
-                marketBuffer.amountSold2[index] = marketBuffer.amountSold1[index];
                 buildingData.m_tempImport = 0;
                 buildingData.m_tempExport = 0;
-                marketBuffer.amountSold1[index] = 0;
+                for (int i = 0; i < marketBuffer.amountSold1.Length; i++)
+                {
+                    marketBuffer.amountSold2[i] = marketBuffer.amountSold1[i];
+                    marketBuffer.amountSold1[i] = 0;
+                }
             }
             if (m_info != null && m_info.m_class != null && m_info.m_class.m_service == ItemClass.Service.Fishing)
             {

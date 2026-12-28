@@ -110,7 +110,7 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             {
                 return 0;
             }
-            return ai is ExtractingFacilityAI ? building.m_customBuffer1 : (int)CustomBuffersManager.GetCustomBuffer(buildingID).Get((int)reason);
+            return ai is ExtractingFacilityAI ? building.m_customBuffer1 : (int)CustomBuffersManager.ReadCustomBuffer(buildingID).Get((int)reason);
         }
 
         private static CustomTransferReason.Reason[] GetProducts(BuildingAI ai)

@@ -30,6 +30,9 @@ namespace IndustriesMeetsSunsetHarbor.Managers
         // per restaurant, when to drop deliveries that are still waiting for a vehicle (not saved)
         public static Dictionary<ushort, DateTime> WaitingForDeliveryVehicleTimers {get; private set;}
 
+        // everyone in RestaurantsDeliveries, for a quick lookup (not saved). Colors are read from another thread than the simulation, so use the lock.
+        private static readonly HashSet<uint> CitizensWaitingForDelivery = [];
+
         public static void Init()
         {
             RestaurantsDeliveries ??= [];
@@ -42,6 +45,7 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             RestaurantsDeliveries = [];
             RestaurantsSitDowns = [];
             WaitingForDeliveryVehicleTimers = [];
+            RebuildCitizensWaitingForDelivery();
         }
 
         public static DateTime GetWaitingForDeliveryVehicleTimer(ushort buildingID)
@@ -84,7 +88,61 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             RestaurantsSitDowns[buildingID] = SitDownsList;
         }
 
+        public static void AddDelivery(ushort restaurantId, RestaurantDeliveryData delivery)
+        {
+            GetRestaurantDeliveriesList(restaurantId).Add(delivery);
+            lock (CitizensWaitingForDelivery)
+            {
+                CitizensWaitingForDelivery.Add(delivery.citizenId);
+            }
+        }
+
+        public static void RemoveDeliveries(ushort restaurantId, Predicate<RestaurantDeliveryData> match)
+        {
+            var DeliveriesList = GetRestaurantDeliveriesList(restaurantId);
+            var removed = DeliveriesList.FindAll(match);
+            if (removed.Count == 0)
+            {
+                return;
+            }
+            DeliveriesList.RemoveAll(match);
+            foreach (var delivery in removed)
+            {
+                // a citizen can still have another order
+                if (!HasDelivery(delivery.citizenId))
+                {
+                    lock (CitizensWaitingForDelivery)
+                    {
+                        CitizensWaitingForDelivery.Remove(delivery.citizenId);
+                    }
+                }
+            }
+        }
+
+        public static void RebuildCitizensWaitingForDelivery()
+        {
+            lock (CitizensWaitingForDelivery)
+            {
+                CitizensWaitingForDelivery.Clear();
+                foreach (var restaurantDelivery in RestaurantsDeliveries)
+                {
+                    foreach (var delivery in restaurantDelivery.Value)
+                    {
+                        CitizensWaitingForDelivery.Add(delivery.citizenId);
+                    }
+                }
+            }
+        }
+
         public static bool IsCitizenWaitingForDelivery(uint citizenId)
+        {
+            lock (CitizensWaitingForDelivery)
+            {
+                return CitizensWaitingForDelivery.Contains(citizenId);
+            }
+        }
+
+        private static bool HasDelivery(uint citizenId)
         {
             foreach(var restaurantDelivery in RestaurantsDeliveries)
             {

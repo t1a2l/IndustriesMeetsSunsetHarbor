@@ -206,6 +206,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.Ship;
                                 extendedUniqueFactoryAI.m_outputVehicleCount1 = 0;
                             }
+                            SetMissingInputRates(__instance.name, extendedUniqueFactoryAI);
                         }
                     }
                     else if (oldAI is ExtractingFacilityAI extractingFacilityAI && !__instance.name.Contains("Sub"))
@@ -287,6 +288,25 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             {
                 LogHelper.Error("InitializePrefabBuildingPatch Error: " + e.ToString());
             }
+        }
+
+        // The game only has rates for the inputs that the factory had before. An added input without a rate is never used up, so it gets the rate of input 1.
+        private static void SetMissingInputRates(string name, ExtendedUniqueFactoryAI ai)
+        {
+            ai.m_inputRate2 = GetInputRate(ai.m_inputResource2, ai.m_inputRate2, ai.m_inputRate1);
+            ai.m_inputRate3 = GetInputRate(ai.m_inputResource3, ai.m_inputRate3, ai.m_inputRate1);
+            ai.m_inputRate4 = GetInputRate(ai.m_inputResource4, ai.m_inputRate4, ai.m_inputRate1);
+            ai.m_inputRate5 = GetInputRate(ai.m_inputResource5, ai.m_inputRate5, ai.m_inputRate1);
+            ai.m_inputRate6 = GetInputRate(ai.m_inputResource6, ai.m_inputRate6, ai.m_inputRate1);
+            ai.m_inputRate7 = GetInputRate(ai.m_inputResource7, ai.m_inputRate7, ai.m_inputRate1);
+            ai.m_inputRate8 = GetInputRate(ai.m_inputResource8, ai.m_inputRate8, ai.m_inputRate1);
+            LogHelper.Information("{0} input rates: {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}", name, ai.m_inputRate1, ai.m_inputRate2, ai.m_inputRate3, ai.m_inputRate4,
+                ai.m_inputRate5, ai.m_inputRate6, ai.m_inputRate7, ai.m_inputRate8);
+        }
+
+        private static int GetInputRate(CustomTransferReason.Reason[] resources, int rate, int defaultRate)
+        {
+            return rate == 0 && resources.Any(r => r != CustomTransferReason.Reason.None) ? defaultRate : rate;
         }
     }
 }

@@ -1,5 +1,4 @@
 using ColossalFramework;
-using ColossalFramework.Globalization;
 using IndustriesMeetsSunsetHarbor.AI;
 using IndustriesMeetsSunsetHarbor.Utils;
 using TransferManagerCore;
@@ -22,7 +21,8 @@ namespace IndustriesMeetsSunsetHarbor.Managers
                 {
                     continue;
                 }
-                string appearance = info.name + " " + GetAppearanceName(info);
+                // the building name, as the title is different in every language
+                string appearance = info.name;
                 if (ai is ExtractingFacilityAI field)
                 {
                     field.m_outputResource = (TransferManager.TransferReason)GetFieldProduct(appearance);
@@ -89,17 +89,6 @@ namespace IndustriesMeetsSunsetHarbor.Managers
                     }
                 }
             }
-        }
-
-        // the name in the appearance dropdown
-        private static string GetAppearanceName(BuildingInfo info)
-        {
-            string id = "FIELDVARIATION_" + Singleton<SimulationManager>.instance.m_metaData.m_environment.ToUpper();
-            if (Locale.Exists(id, info.name))
-            {
-                return Locale.Get(id, info.name);
-            }
-            return Locale.Exists("FIELDVARIATION", info.name) ? Locale.Get("FIELDVARIATION", info.name) : info.GetUncheckedLocalizedTitle();
         }
     }
 }

@@ -233,12 +233,10 @@ namespace IndustriesMeetsSunsetHarbor.AI
             if (data.m_sourceBuilding != 0)
             {
                 Singleton<BuildingManager>.instance.m_buildings.m_buffer[data.m_sourceBuilding].RemoveOwnVehicle(vehicleID, ref data);
+                // remove all deliveries if any remaining
+                RestaurantManager.RemoveDeliveries(data.m_sourceBuilding, item => item.deliveryVehicleId == vehicleID);
                 data.m_sourceBuilding = 0;
                 data.m_transferSize = 0;
-                // remove all deliveries if any remaining
-                var list = RestaurantManager.GetRestaurantDeliveriesList(data.m_sourceBuilding);
-                list.RemoveAll(item => item.deliveryVehicleId == vehicleID);
-                RestaurantManager.SetRestaurantDeliveriesList(data.m_sourceBuilding, list);
                 // throw all meals to the trash.. (not using delivery food to other deliveries)
             }
         }
@@ -471,9 +469,8 @@ namespace IndustriesMeetsSunsetHarbor.AI
 
         private void FindNextDelivery(ushort vehicleID, ref Vehicle vehicleData, ushort oldTargetBuilding)
         {
+            RestaurantManager.RemoveDeliveries(vehicleData.m_sourceBuilding, delivery => delivery.deliveryVehicleId == vehicleID && delivery.buildingId == oldTargetBuilding);
             var DeliveriesList = RestaurantManager.GetRestaurantDeliveriesList(vehicleData.m_sourceBuilding);
-            DeliveriesList.RemoveAll(delivery => delivery.deliveryVehicleId == vehicleID && delivery.buildingId == oldTargetBuilding);
-            RestaurantManager.SetRestaurantDeliveriesList(vehicleData.m_sourceBuilding, DeliveriesList);
             var nextDelivery = DeliveriesList.FindIndex(item => item.deliveryVehicleId == vehicleID && item.citizenId != 0 && item.buildingId != 0);
             if(nextDelivery == -1)
             {

@@ -360,10 +360,12 @@ namespace IndustriesMeetsSunsetHarbor.AI
             CalculateRestaurantIncome(buildingID, ref buildingData);
             var CurrentGameTime = SimulationManager.instance.m_currentGameTime;
             var RestaurantSitDown = RestaurantManager.GetRestaurantSitDownsList(buildingID);
+            // customers that left or no longer exist are not waiting for a meal
+            RestaurantSitDown.RemoveAll(item => !IsCitizenInRestaurant(buildingID, item.citizenId));
             foreach (var item in RestaurantSitDown.ToList())
             {
                 // not enough storage check if 30 minutes have passed
-                if (CurrentGameTime >= item.enterTime.AddMinutes(30) && !IsNextDay())
+                if (CurrentGameTime >= item.enterTime.AddMinutes(30))
                 {
                     var reason = GetShoppingReason();
                     TransferManager.TransferOffer offer = default;
@@ -401,10 +403,10 @@ namespace IndustriesMeetsSunsetHarbor.AI
             {
                 // no delivery vehicles avaliable 
                 var DeliveriesList = RestaurantManager.GetRestaurantDeliveriesList(buildingID);
-                if (CurrentGameTime >= RestaurantManager.GetWaitingForDeliveryVehicleTimer(buildingID) && !IsNextDay())
+                if (CurrentGameTime >= RestaurantManager.GetWaitingForDeliveryVehicleTimer(buildingID))
                 {
                     // 30 minutes have passed clear all deliveries with no vehicle assigned to them
-                    DeliveriesList.RemoveAll(item => item.deliveryVehicleId == 0);
+                    RestaurantManager.RemoveDeliveries(buildingID, item => item.deliveryVehicleId == 0);
                 }
                 else
                 {
@@ -455,8 +457,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 {
                     NewDelivery.mealCooked = true;
                 }
-                DeliveriesList.Add(NewDelivery);
-                RestaurantManager.SetRestaurantDeliveriesList(buildingID, DeliveriesList);
+                RestaurantManager.AddDelivery(buildingID, NewDelivery);
                 var count = 0;
                 var cargo = 0;
                 var capacity = 0;
@@ -634,9 +635,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
             {
                 Singleton<TransferManager>.instance.RemoveOutgoingOffer((TransferManager.TransferReason)m_outputResource2, offer);
             }
-            var DeliveriesList = RestaurantManager.GetRestaurantDeliveriesList(buildingID);
-            DeliveriesList.Clear();
-            RestaurantManager.SetRestaurantDeliveriesList(buildingID, DeliveriesList);
+            RestaurantManager.RemoveDeliveries(buildingID, item => true);
             var SitDownsLine = RestaurantManager.GetRestaurantSitDownsList(buildingID);
             SitDownsLine.Clear();
             RestaurantManager.SetRestaurantSitDownsList(buildingID, SitDownsLine);
@@ -975,7 +974,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
 
         public override string GetLocalizedStats(ushort buildingID, ref Building data)
         {
-            var custom_buffers = CustomBuffersManager.GetCustomBuffer(buildingID);
+            var custom_buffers = CustomBuffersManager.ReadCustomBuffer(buildingID);
             string text = "";
             if (m_outputResource1 != CustomTransferReason.Reason.None && m_DeliveryVehicleCount != 0)
             {
@@ -1147,12 +1146,13 @@ namespace IndustriesMeetsSunsetHarbor.AI
             ref Citizen citizen_data = ref instance.m_citizens.m_buffer[citizen];
             uint containingUnit = citizen_data.GetContainingUnit(citizen, instance2.m_buildings.m_buffer[citizen_data.m_homeBuilding].m_citizenUnits, CitizenUnit.Flags.Home);
             var buf = CustomBuffersManager.GetCustomBuffer(buildingID);
+            // tourists have no home in the city, but they eat the meal too
+            buf.m_mealsSitDown[mealType] = Mathf.Max(0f, buf.m_mealsSitDown[mealType] - 1f);
+            CustomBuffersManager.SetCustomBuffer(buildingID, buf);
             if (containingUnit != 0)
             {
-                buf.m_mealsSitDown[mealType] -= 1;
                 instance.m_units.m_buffer[containingUnit].m_goods += 100;
                 citizen_data.m_flags &= ~Citizen.Flags.NeedGoods;
-                CustomBuffersManager.SetCustomBuffer(buildingID, buf);
             }
         }
 
@@ -1172,19 +1172,11 @@ namespace IndustriesMeetsSunsetHarbor.AI
             };
         }
 
-        private bool IsNextDay()
+        private bool IsCitizenInRestaurant(ushort buildingID, uint citizenId)
         {
-            var currentTime = SimulationManager.instance.m_currentGameTime;
-            var laterTime = SimulationManager.instance.m_currentGameTime.AddMinutes(30);
-
-            if (laterTime.Date > currentTime.Date)
-            {
-                return true;
-            }
-            else
-            {
-                return false;
-            }
+            ref Citizen citizen_data = ref Singleton<CitizenManager>.instance.m_citizens.m_buffer[citizenId];
+            return (citizen_data.m_flags & Citizen.Flags.Created) != Citizen.Flags.None && !citizen_data.Dead
+                && citizen_data.CurrentLocation == Citizen.Location.Visit && citizen_data.m_visitBuilding == buildingID;
         }
 
         private void CalculateRestaurantIncome(ushort buildingID, ref Building data)

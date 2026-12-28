@@ -123,6 +123,7 @@ namespace IndustriesMeetsSunsetHarbor.Serializer
                         CheckEndTuple($"Building({i})", iRestaurantVersion, Data, ref iIndex);
                     }
                     CheckEndTuple($"RestaurantDeliveries End", iRestaurantVersion, Data, ref iIndex);
+                    RestaurantManager.RebuildCitizensWaitingForDelivery();
 
                     // ---------------------------------------------------------------------------------------------------------
 

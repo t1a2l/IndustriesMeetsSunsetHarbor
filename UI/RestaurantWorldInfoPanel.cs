@@ -262,7 +262,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             RestaurantAI restaurantAI = building.Info.m_buildingAI as RestaurantAI;
             m_Upkeep.text = LocaleFormatter.FormatUpkeep(restaurantAI.GetResourceRate(buildingId, ref building, EconomyManager.Resource.Maintenance), isDistanceBased: false);
             m_status.text = restaurantAI.GetLocalizedStatus(buildingId, ref building);
-            var custom_buffers = CustomBuffersManager.GetCustomBuffer(buildingId);
+            var custom_buffers = CustomBuffersManager.ReadCustomBuffer(buildingId);
             for (int i = 0; i < m_dishes.Count; i++)
             {
                 float sitDown = custom_buffers.m_mealsSitDown[i];
@@ -394,7 +394,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         private float GetInputBufferProgress(ref List<string> items, int resourceIndex, out float amount, out float capacity)
         {
-            var custom_buffers = CustomBuffersManager.GetCustomBuffer(m_InstanceID.Building);
+            var custom_buffers = CustomBuffersManager.ReadCustomBuffer(m_InstanceID.Building);
             RestaurantAI restaurantAI = Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building].Info.m_buildingAI as RestaurantAI;
             amount = 0;
             capacity = 0;

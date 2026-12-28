@@ -41,10 +41,18 @@ namespace IndustriesMeetsSunsetHarbor.Managers
                 return 0;
             }
 
-            public int[] GetQualityBuckets(TransferManager.TransferReason reason)
+            // for the panels, gives empty buckets when there are none and changes nothing
+            public readonly int[] ReadQualityBuckets(TransferManager.TransferReason reason)
             {
-                m_qualityBuckets ??= [];
+                if (m_qualityBuckets != null && m_qualityBuckets.TryGetValue((int)reason, out var buckets))
+                {
+                    return buckets;
+                }
+                return new int[3];
+            }
 
+            public readonly int[] GetQualityBuckets(TransferManager.TransferReason reason)
+            {
                 if (!m_qualityBuckets.TryGetValue((int)reason, out var buckets))
                 {
                     buckets = new int[3];
@@ -111,7 +119,30 @@ namespace IndustriesMeetsSunsetHarbor.Managers
                 };
                 CustomBuffers.Add(buildingID, buffer_struct);
             }
+            else if (buffer_struct.m_qualityBuckets == null)
+            {
+                // the buffer is a copy, so store the new buckets in the dictionary too
+                buffer_struct.m_qualityBuckets = [];
+                CustomBuffers[buildingID] = buffer_struct;
+            }
             return buffer_struct;
+        }
+
+        // Only for reading, adds nothing when the building has no buffer yet. The panels run on another thread than the simulation, so they use this one.
+        public static CustomBuffer ReadCustomBuffer(ushort buildingID)
+        {
+            if (CustomBuffers.TryGetValue(buildingID, out CustomBuffer buffer_struct))
+            {
+                return buffer_struct;
+            }
+            return new CustomBuffer
+            {
+                m_volumes = new float[RESOURCE_COUNT],
+                m_mealsSitDown = new float[4],
+                m_mealsDelivery = new float[4],
+                m_qualityBuckets = [],
+                m_animalVariationIndex = 0
+            };
         }
 
         public static void SetCustomBuffer(ushort buildingID, CustomBuffer buffer_struct)

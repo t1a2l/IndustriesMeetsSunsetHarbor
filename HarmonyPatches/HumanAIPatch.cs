@@ -104,8 +104,14 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         [HarmonyPrefix]
         public static bool StartMoving(HumanAI __instance, uint citizenID, ref Citizen data, ushort sourceBuilding, TransferManager.TransferOffer offer, ref bool __result)
         {
+            // sick, evacuating and arrested citizens, the ones that leave the city, and trips to home, work or school are never held back
+            if ((data.m_flags & (Citizen.Flags.Sick | Citizen.Flags.Evacuating | Citizen.Flags.Arrested | Citizen.Flags.DummyTraffic)) != Citizen.Flags.None
+                || (offer.Building != 0 && (offer.Building == data.m_homeBuilding || offer.Building == data.m_workBuilding)))
+            {
+                return true;
+            }
             var waiting_delivery = RestaurantManager.IsCitizenWaitingForDelivery(citizenID);
-            if(waiting_delivery) // don't start moving if waiting for delivery
+            if(waiting_delivery) // don't go shopping, visiting or to leisure if waiting for delivery
             {
                 __result = false;
                 return false;

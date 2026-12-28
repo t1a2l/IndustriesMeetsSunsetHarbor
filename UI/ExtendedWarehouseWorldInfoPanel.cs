@@ -578,9 +578,9 @@ namespace IndustriesMeetsSunsetHarbor.UI
             if (hasQuality)
             {
                 // In your warehouse panel refresh:
-                var custom_buffers = CustomBuffersManager.GetCustomBuffer(building);
+                var custom_buffers = CustomBuffersManager.ReadCustomBuffer(building);
 
-                var qualityBuckets = custom_buffers.GetQualityBuckets(actualTransferReason);
+                var qualityBuckets = custom_buffers.ReadQualityBuckets(actualTransferReason);
                 int high = qualityBuckets[2]; // 0 is low, 2 is high
                 int med = qualityBuckets[1];
                 int low = qualityBuckets[0];
