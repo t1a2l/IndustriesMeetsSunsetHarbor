@@ -33,6 +33,9 @@ namespace IndustriesMeetsSunsetHarbor.Managers
         // everyone in RestaurantsDeliveries, for a quick lookup (not saved). Colors are read from another thread than the simulation, so use the lock.
         private static readonly HashSet<uint> CitizensWaitingForDelivery = [];
 
+        // the same for the buildings that the orders go to, under the same lock
+        private static readonly HashSet<ushort> BuildingsWaitingForDelivery = [];
+
         public static void Init()
         {
             RestaurantsDeliveries ??= [];
@@ -94,6 +97,7 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             lock (CitizensWaitingForDelivery)
             {
                 CitizensWaitingForDelivery.Add(delivery.citizenId);
+                BuildingsWaitingForDelivery.Add(delivery.buildingId);
             }
         }
 
@@ -108,12 +112,18 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             DeliveriesList.RemoveAll(match);
             foreach (var delivery in removed)
             {
-                // a citizen can still have another order
-                if (!HasDelivery(delivery.citizenId))
+                // a citizen or a building can still have another order
+                bool citizenWaits = HasDelivery(item => item.citizenId == delivery.citizenId);
+                bool buildingWaits = HasDelivery(item => item.buildingId == delivery.buildingId);
+                lock (CitizensWaitingForDelivery)
                 {
-                    lock (CitizensWaitingForDelivery)
+                    if (!citizenWaits)
                     {
                         CitizensWaitingForDelivery.Remove(delivery.citizenId);
+                    }
+                    if (!buildingWaits)
+                    {
+                        BuildingsWaitingForDelivery.Remove(delivery.buildingId);
                     }
                 }
             }
@@ -124,11 +134,13 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             lock (CitizensWaitingForDelivery)
             {
                 CitizensWaitingForDelivery.Clear();
+                BuildingsWaitingForDelivery.Clear();
                 foreach (var restaurantDelivery in RestaurantsDeliveries)
                 {
                     foreach (var delivery in restaurantDelivery.Value)
                     {
                         CitizensWaitingForDelivery.Add(delivery.citizenId);
+                        BuildingsWaitingForDelivery.Add(delivery.buildingId);
                     }
                 }
             }
@@ -142,11 +154,11 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             }
         }
 
-        private static bool HasDelivery(uint citizenId)
+        private static bool HasDelivery(Predicate<RestaurantDeliveryData> match)
         {
             foreach(var restaurantDelivery in RestaurantsDeliveries)
             {
-                if (restaurantDelivery.Value.Exists(item => item.citizenId == citizenId))
+                if (restaurantDelivery.Value.Exists(match))
                 {
                     return true;
                 }
@@ -156,14 +168,20 @@ namespace IndustriesMeetsSunsetHarbor.Managers
 
         public static bool IsBuildingWaitingForDelivery(ushort buildingId)
         {
-            foreach(var restaurantDelivery in RestaurantsDeliveries)
+            lock (CitizensWaitingForDelivery)
             {
-                if (restaurantDelivery.Value.Exists(item => item.buildingId == buildingId))
-                {
-                    return true;
-                }
+                return BuildingsWaitingForDelivery.Contains(buildingId);
             }
-            return false;
+        }
+
+        // a copy, for drawing the icons while the simulation goes on
+        public static void GetBuildingsWaitingForDelivery(List<ushort> buildings)
+        {
+            buildings.Clear();
+            lock (CitizensWaitingForDelivery)
+            {
+                buildings.AddRange(BuildingsWaitingForDelivery);
+            }
         }
     }
 }
