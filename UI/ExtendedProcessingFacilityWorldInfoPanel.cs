@@ -730,10 +730,14 @@ namespace IndustriesMeetsSunsetHarbor.UI
         {
             ushort building = m_InstanceID.Building;
             Vector3 position = Singleton<BuildingManager>.instance.m_buildings.m_buffer[building].m_position;
-            WorldInfoPanel.Show<IndustryWorldInfoPanel>(position, new InstanceID
+            InstanceID id = new()
             {
                 Park = Singleton<DistrictManager>.instance.GetPark(position)
-            });
+            };
+            if (!FarmingWorldInfoPanel.ShowForArea(position, id))
+            {
+                WorldInfoPanel.Show<IndustryWorldInfoPanel>(position, id);
+            }
             OnCloseButton();
         }
 

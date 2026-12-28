@@ -36,6 +36,19 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         private readonly List<ResourceBox> m_boxes = [];
 
+        // opens this panel when the area is a farming one, any other area needs the game's panel
+        public static bool ShowForArea(Vector3 position, InstanceID id)
+        {
+            if (id.Park == 0 || Singleton<DistrictManager>.instance.m_parks.m_buffer[id.Park].m_parkType != DistrictPark.ParkType.Farming)
+            {
+                Hide<FarmingWorldInfoPanel>();
+                return false;
+            }
+            Show<FarmingWorldInfoPanel>(position, id);
+            Hide<IndustryWorldInfoPanel>();
+            return true;
+        }
+
         protected override void Start()
         {
             base.Start();
