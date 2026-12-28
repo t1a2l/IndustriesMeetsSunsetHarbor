@@ -86,6 +86,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 material == CustomTransferReason.Reason.BeverageProducts ||
                 material == CustomTransferReason.Reason.CannedFish ||
                 material == CustomTransferReason.Reason.Cars ||
+                material == CustomTransferReason.Reason.ElectricCars ||
                 material == CustomTransferReason.Reason.ChemicalProducts ||
                 material == CustomTransferReason.Reason.Cloths ||
                 material == CustomTransferReason.Reason.ElectronicProducts ||

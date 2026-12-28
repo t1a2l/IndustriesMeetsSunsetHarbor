@@ -308,6 +308,27 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                         }
                     }
                 }
+                // the electric car factory of Green Cities is only a monument in the game
+                if (oldAI is MonumentAI && __instance.name.Contains("Electric Car Factory"))
+                {
+                    Object.DestroyImmediate(oldAI);
+                    var electricCarFactoryAI = __instance.gameObject.AddComponent<ExtendedUniqueFactoryAI>();
+                    PrefabUtil.TryCopyAttributes<PrefabAI>(oldAI, electricCarFactoryAI, false);
+                    electricCarFactoryAI.m_inputResource1 = [CustomTransferReason.Reason.Metals, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                    electricCarFactoryAI.m_inputResource2 = [CustomTransferReason.Reason.Leather, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                    electricCarFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.Plastics, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                    electricCarFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.ChemicalProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                    electricCarFactoryAI.m_inputResource5 = [CustomTransferReason.Reason.Glass, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                    electricCarFactoryAI.m_outputResource1 = CustomTransferReason.Reason.ElectricCars;
+                    // a monument has no rates, these are the ones of the game's car factory
+                    electricCarFactoryAI.m_inputRate1 = 200;
+                    electricCarFactoryAI.m_outputRate1 = 520;
+                    electricCarFactoryAI.m_outputRate2 = 0;
+                    electricCarFactoryAI.m_outputVehicleCount1 = 10;
+                    // it did not pollute as a monument
+                    electricCarFactoryAI.m_pollutionAccumulation = 0;
+                    SetMissingInputRates(__instance.name, electricCarFactoryAI);
+                }
                 // grain silos, barns and other farm warehouses can store each of the crops
                 if (oldAI is WarehouseAI farmWarehouse && __instance.m_class.m_subService == ItemClass.SubService.PlayerIndustryFarming && farmWarehouse.m_storageType == TransferManager.TransferReason.Grain)
                 {

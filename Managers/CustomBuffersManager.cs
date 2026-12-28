@@ -7,7 +7,7 @@ namespace IndustriesMeetsSunsetHarbor.Managers
     {
         public static Dictionary<ushort, CustomBuffer> CustomBuffers;
 
-        public const int RESOURCE_COUNT = 61;
+        public const int RESOURCE_COUNT = 62;
 
         public struct CustomBuffer
         {
@@ -218,9 +218,10 @@ namespace IndustriesMeetsSunsetHarbor.Managers
                 189 => 55, // Cloths
                 190 => 56, // PetroleumProducts
                 191 => 57, // Cars
-                192 => 58, // Footwear
-                193 => 59, // HouseParts
-                194 => 60, // Ship
+                192 => 58, // ElectricCars
+                193 => 59, // Footwear
+                194 => 60, // HouseParts
+                195 => 61, // Ship
                 _ => -1,
             };
         }

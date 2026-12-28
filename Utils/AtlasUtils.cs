@@ -139,7 +139,7 @@ namespace IndustriesMeetsSunsetHarbor.Utils
                 Reason.BakedGoods => "BakedGoods",
                 Reason.BeverageProducts => "BeverageProducts",
                 Reason.CannedFish => "CannedFish",
-                Reason.Cars => "Cars",
+                Reason.Cars or Reason.ElectricCars => "Cars",
                 Reason.ChemicalProducts => "ChemicalProducts",
                 Reason.Cloths => "Cloths",
                 Reason.Cotton => "Cotton",

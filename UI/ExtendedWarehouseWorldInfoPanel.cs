@@ -240,6 +240,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 (TransferManager.TransferReason)CustomTransferReason.Reason.Cloths,
                 (TransferManager.TransferReason)CustomTransferReason.Reason.PetroleumProducts,
                 (TransferManager.TransferReason)CustomTransferReason.Reason.Cars,
+                (TransferManager.TransferReason)CustomTransferReason.Reason.ElectricCars,
                 (TransferManager.TransferReason)CustomTransferReason.Reason.Footwear,
                 (TransferManager.TransferReason)CustomTransferReason.Reason.HouseParts,
                 (TransferManager.TransferReason)CustomTransferReason.Reason.LuxuryProducts,
@@ -1026,6 +1027,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.BeverageProducts ||
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.CannedFish ||
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.Cars ||
+                material == (TransferManager.TransferReason)CustomTransferReason.Reason.ElectricCars ||
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.ChemicalProducts ||
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.Cloths ||
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.ElectronicProducts ||

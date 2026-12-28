@@ -52,6 +52,7 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             { Reason.Cloths, new Color(0.60f, 0.30f, 0.62f) },
             { Reason.PetroleumProducts, new Color(0.42f, 0.30f, 0.16f) },
             { Reason.Cars, new Color(0.72f, 0.16f, 0.16f) },
+            { Reason.ElectricCars, new Color(0.22f, 0.60f, 0.34f) },
             { Reason.Footwear, new Color(0.64f, 0.34f, 0.18f) },
             { Reason.HouseParts, new Color(0.70f, 0.42f, 0.30f) },
             { Reason.Ship, new Color(0.18f, 0.40f, 0.66f) },

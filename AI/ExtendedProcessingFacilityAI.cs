@@ -2210,6 +2210,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.BeverageProducts ||
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.CannedFish ||
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.Cars ||
+                material == (TransferManager.TransferReason)CustomTransferReason.Reason.ElectricCars ||
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.ChemicalProducts ||
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.Cloths ||
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.ElectronicProducts ||
