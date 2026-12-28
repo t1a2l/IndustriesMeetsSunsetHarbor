@@ -90,6 +90,15 @@ namespace IndustriesMeetsSunsetHarbor.Serializer
                                 CheckStartTuple("FarmingParkDataSerializer", SaveGameFileVersion, Data, ref Index);
                                 FarmingParkDataSerializer.LoadData(SaveGameFileVersion, Data, ref Index);
                                 CheckEndTuple("FarmingParkDataSerializer", SaveGameFileVersion, Data, ref Index);
+
+                                if (Index == Data.Length)
+                                {
+                                    break;
+                                }
+
+                                CheckStartTuple("ShopTypeSerializer", SaveGameFileVersion, Data, ref Index);
+                                ShopTypeSerializer.LoadData(SaveGameFileVersion, Data, ref Index);
+                                CheckEndTuple("ShopTypeSerializer", SaveGameFileVersion, Data, ref Index);
                                 break;
                             }
                         }
@@ -162,6 +171,11 @@ namespace IndustriesMeetsSunsetHarbor.Serializer
                     // FarmingParkData settings
                     StorageData.WriteUInt32(uiTUPLE_START, Data);
                     FarmingParkDataSerializer.SaveData(Data);
+                    StorageData.WriteUInt32(uiTUPLE_END, Data);
+
+                    // ShopType settings
+                    StorageData.WriteUInt32(uiTUPLE_START, Data);
+                    ShopTypeSerializer.SaveData(Data);
                     StorageData.WriteUInt32(uiTUPLE_END, Data);
 
                     m_serializableData.SaveData(DataID, Data.ToArray());

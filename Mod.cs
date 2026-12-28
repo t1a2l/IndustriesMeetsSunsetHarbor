@@ -49,6 +49,7 @@ namespace IndustriesMeetsSunsetHarbor
                 CustomBuffersManager.Init();
                 RestaurantManager.Init();
                 FarmingParkDataManager.Init();
+                ShopTypeManager.Init();
             }
             catch (Exception e)
             {
@@ -59,6 +60,7 @@ namespace IndustriesMeetsSunsetHarbor
                 CustomBuffersManager.Deinit();
                 RestaurantManager.Deinit();
                 FarmingParkDataManager.Deinit();
+                ShopTypeManager.Deinit();
             }
         }
 
@@ -80,6 +82,7 @@ namespace IndustriesMeetsSunsetHarbor
             if(realTime != null)
             {
                 IsRealTimeEnabled = true;
+                ShopTypeManager.ConnectRealTime(realTime);
                 LogHelper.Information("Real Time Detected, enabling Real Time support");
             }
             else
@@ -99,6 +102,7 @@ namespace IndustriesMeetsSunsetHarbor
             CustomBuffersManager.Deinit();
             RestaurantManager.Deinit();
             FarmingParkDataManager.Deinit();
+            ShopTypeManager.Deinit();
             LogHelper.Information("Unloading done!" + Environment.NewLine);
         }
 
