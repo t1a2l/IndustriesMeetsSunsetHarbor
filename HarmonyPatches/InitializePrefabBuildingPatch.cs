@@ -273,15 +273,9 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 {
                     farmWarehouse.m_storageType = TransferManager.TransferReason.None;
                 }
-                if (__instance.m_class.m_service == ItemClass.Service.Commercial)
+                if (oldAI is RestaurantAI restaurantAI)
                 {
-                    var component = __instance.GetComponent<PrefabAI>();
-                    if (component != null && component is RestaurantAI)
-                    {
-                        __instance.m_class.m_service = (ItemClass.Service)29;
-                        __instance.m_class.m_subService = ItemClass.SubService.None;
-                        __instance.m_class.m_level = ItemClass.Level.Level3;
-                    }
+                    __instance.m_class = RestaurantInfo.GetItemClass(__instance.m_class);
                 }
             }
             catch (Exception e)

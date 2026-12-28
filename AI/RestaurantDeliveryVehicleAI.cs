@@ -332,11 +332,27 @@ namespace IndustriesMeetsSunsetHarbor.AI
             return flag;
         }
 
+        // a random one of the loaded delivery person assets
+        private static CitizenInfo GetDeliveryPersonInfo(ref Randomizer randomizer)
+        {
+            CitizenInfo result = null;
+            uint found = 0;
+            for (uint i = 0; i < PrefabCollection<CitizenInfo>.LoadedCount(); i++)
+            {
+                CitizenInfo info = PrefabCollection<CitizenInfo>.GetLoaded(i);
+                if (info != null && info.m_citizenAI is RestaurantDeliveryPersonAI && randomizer.Int32(++found) == 0)
+                {
+                    result = info;
+                }
+            }
+            return result;
+        }
+
         private void CreateDeliveryPerson(ushort vehicleID, ref Vehicle data, Citizen.AgePhase agePhase)
         {
             SimulationManager instance = Singleton<SimulationManager>.instance;
             CitizenManager instance2 = Singleton<CitizenManager>.instance;
-            CitizenInfo groupCitizenInfo = instance2.GetGroupCitizenInfo(ref instance.m_randomizer, (ItemClass.Service)28, Citizen.Gender.Male, Citizen.SubCulture.Generic, agePhase);
+            CitizenInfo groupCitizenInfo = GetDeliveryPersonInfo(ref instance.m_randomizer);
             if (groupCitizenInfo == null)
             {
                 return;

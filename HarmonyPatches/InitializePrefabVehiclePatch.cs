@@ -2,6 +2,7 @@ using System;
 using HarmonyLib;
 using UnityEngine;
 using IndustriesMeetsSunsetHarbor.AI;
+using IndustriesMeetsSunsetHarbor.Utils;
 
 namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
 {
@@ -12,15 +13,10 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         {
             try
             {
-                if (__instance.m_class.m_service == ItemClass.Service.Commercial)
+                var component = __instance.GetComponent<PrefabAI>();
+                if (component != null && component is RestaurantDeliveryVehicleAI)
                 {
-                    var component = __instance.GetComponent<PrefabAI>();
-                    if (component != null && component is RestaurantDeliveryVehicleAI)
-                    {
-                        __instance.m_class.m_service = (ItemClass.Service)29;
-                        __instance.m_class.m_subService = ItemClass.SubService.None;
-                        __instance.m_class.m_level = ItemClass.Level.Level3;
-                    }
+                    __instance.m_class = RestaurantInfo.GetItemClass(__instance.m_class);
                 }
             }
             catch (Exception e)

@@ -15,9 +15,9 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 var component = __instance.GetComponent<PrefabAI>();
                 if (component != null && component is RestaurantDeliveryPersonAI)
                 {
-                    __instance.m_class.m_service = (ItemClass.Service)29;
-                    __instance.m_class.m_subService = ItemClass.SubService.None;
-                    __instance.m_class.m_level = ItemClass.Level.Level3;
+                    __instance.m_class = RestaurantInfo.GetItemClass(__instance.m_class);
+                    // the restaurant service shares its citizen group with hippies, so keep the delivery person out of the random groups
+                    __instance.m_placementStyle = ItemClass.Placement.Procedural;
                 }
             }
             catch (Exception e)
