@@ -1094,8 +1094,8 @@ namespace IndustriesMeetsSunsetHarbor.AI
 
         private void CreateDeliveryOrder()
         {
-            var vehicleInfo = Singleton<VehicleManager>.instance.GetRandomVehicleInfo(ref Singleton<SimulationManager>.instance.m_randomizer, (ItemClass.Service)28, ItemClass.SubService.None, ItemClass.Level.Level3);
-            if (vehicleInfo != null)
+            var vehicleInfo = Singleton<VehicleManager>.instance.GetRandomVehicleInfo(ref Singleton<SimulationManager>.instance.m_randomizer, RestaurantInfo.Service, ItemClass.SubService.None, ItemClass.Level.Level3);
+            if (vehicleInfo != null && vehicleInfo.m_vehicleAI is RestaurantDeliveryVehicleAI)
             {
                 delivery_vehicle = vehicleInfo;
             }
@@ -1242,7 +1242,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                         num13 += (num13 * factor + 50) / 100;
                     }
                 }
-                num13 = Singleton<EconomyManager>.instance.AddPrivateIncome(num13, (ItemClass.Service)28, m_info.m_class.m_subService, (ItemClass.Level)data.m_level, taxRate);
+                num13 = Singleton<EconomyManager>.instance.AddPrivateIncome(num13, RestaurantInfo.Service, m_info.m_class.m_subService, (ItemClass.Level)data.m_level, taxRate);
                 int num14 = (behaviour.m_touristCount * num13 + (aliveCount >> 1)) / Mathf.Max(1, aliveCount);
                 int num15 = Mathf.Max(0, num13 - num14);
                 if (num15 != 0)

@@ -17,7 +17,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             {
                 ___m_currentMode = mode;
                 ___m_currentSubMode = subMode;
-                Singleton<CoverageManager>.instance.SetMode((ItemClass.Service)29, ItemClass.SubService.None, ItemClass.SubService.None, ItemClass.Level.Level3, 500f, invertDirection: false);
+                Singleton<CoverageManager>.instance.SetMode(RestaurantInfo.Service, ItemClass.SubService.None, ItemClass.SubService.None, ItemClass.Level.Level3, 500f, invertDirection: false);
                 return false;
             }
             return true;

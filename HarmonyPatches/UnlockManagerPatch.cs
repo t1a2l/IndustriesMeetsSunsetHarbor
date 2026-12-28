@@ -1,4 +1,5 @@
 using HarmonyLib;
+using IndustriesMeetsSunsetHarbor.Utils;
 
 namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
 {
@@ -9,7 +10,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         [HarmonyPrefix]
         public static bool Unlocked(UnlockManager __instance, ItemClass.Service service, ref bool __result)
         {
-            if (service == (ItemClass.Service)28)
+            if (service == RestaurantInfo.Service)
             {
                 __result = __instance.Unlocked(null);
                 return false;

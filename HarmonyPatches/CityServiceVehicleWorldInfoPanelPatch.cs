@@ -11,7 +11,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         [HarmonyPrefix]
         public static bool GetVehicleIcon(ItemClass.Service service, ItemClass.SubService subService, VehicleInfo.VehicleType type, ref string __result)
         {
-            if (service == (ItemClass.Service)28)
+            if (service == RestaurantInfo.Service)
             {
                 __result = "InfoIconRestaurant";
                 return false;
