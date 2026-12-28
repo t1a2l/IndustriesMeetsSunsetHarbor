@@ -44,6 +44,11 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                     DistrictParkManager.AddImportAmount(industryArea2, reason, amount);
                 }
             }
+            if (CargoTruckAIPatch.IsImportDelivery)
+            {
+                // paid by that patch, with the import cost
+                return false;
+            }
             int num = (amount * TransferManagerUtils.GetResourcePrice(reason, info.m_class.m_service) + 50) / 100;
             if (material == TransferManager.TransferReason.Fish && ((cityPlanningPolicies & DistrictPolicies.CityPlanning.SustainableFishing) != DistrictPolicies.CityPlanning.None || (cityPlanningPolicies2 & DistrictPolicies.CityPlanning.SustainableFishing) != DistrictPolicies.CityPlanning.None))
             {

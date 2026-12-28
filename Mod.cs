@@ -1,4 +1,5 @@
 using CitiesHarmony.API;
+using ColossalFramework.UI;
 using ICities;
 using System;
 using IndustriesMeetsSunsetHarbor.Managers;
@@ -15,6 +16,21 @@ namespace IndustriesMeetsSunsetHarbor
         public static float DeliveryChance = 50f;
 
         public static float VisitChance = 50f;
+
+        public const float MinImportCost = 100f;
+
+        public const float MaxImportCost = 300f;
+
+        // What the city pays for imported special products, in % of their price
+        public static float ImportCost = 200f;
+
+        // Shops can import the special products that the city does not make itself
+        public static bool ImportSpecialProducts = false;
+
+        public const float MaxGoodsImportFee = 500f;
+
+        // What the city pays for 8000 units of Goods that a shop imports
+        public static float GoodsImportFee = 100f;
 
         public static bool IsRealTimeEnabled = false;
 
@@ -72,6 +88,7 @@ namespace IndustriesMeetsSunsetHarbor
             }
             inGame = true;
             DependencyChecker.Check();
+            ApplyImportSpecialProducts();
             FarmAppearanceManager.SetProducts();
             if (ColossalFramework.Singleton<TransferManager>.instance.m_properties != null)
             {
@@ -125,9 +142,41 @@ namespace IndustriesMeetsSunsetHarbor
                     ModSettings.Save();
                 });
 
+                group.AddCheckbox("Import special products (when the city does not make them itself)", ImportSpecialProducts, isChecked =>
+                {
+                    ImportSpecialProducts = isChecked;
+                    ApplyImportSpecialProducts();
+                    ModSettings.Save();
+                });
+
+                AddSliderWithValue(group, ImportCostText, MinImportCost, MaxImportCost, 10.0f, ImportCost, sel => ImportCost = sel);
+
+                AddSliderWithValue(group, GoodsImportFeeText, 0f, MaxGoodsImportFee, 10.0f, GoodsImportFee, sel => GoodsImportFee = sel);
             }
             
         }
+
+        // Transfer Manager Extended does the matching with outside connections
+        private static void ApplyImportSpecialProducts()
+        {
+            TransferManagerCore.CustomManager.ImportProducts.ImportShopProducts = ImportSpecialProducts;
+        }
+
+        private static void AddSliderWithValue(UIHelperBase group, Func<string> getText, float min, float max, float step, float value, Action<float> setValue)
+        {
+            UISlider slider = null;
+            slider = group.AddSlider(getText(), min, max, step, value, sel =>
+            {
+                setValue(sel);
+                ModSettings.Save();
+                UILabel label = slider?.parent?.Find<UILabel>("Label");
+                label?.text = getText();
+            }) as UISlider;
+        }
+
+        private static string ImportCostText() => "Import cost: " + ImportCost + "% of the price (special products, cars and construction materials)";
+
+        private static string GoodsImportFeeText() => "Goods import fee of shops: " + GoodsImportFee + " for 8,000 units";
 
         private bool IsInGame()
         {

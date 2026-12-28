@@ -38,6 +38,31 @@ namespace IndustriesMeetsSunsetHarbor.Serializer {
 
             set => Mod.VisitChance = value;
         } 
+
+        [XmlElement("ImportCostSlider")]
+        public float ImportCost
+        {
+            get => Mod.ImportCost;
+
+            set => Mod.ImportCost = Math.Max(Mod.MinImportCost, Math.Min(Mod.MaxImportCost, value));
+        }
+
+        [XmlElement("ImportSpecialProducts")]
+        public bool ImportSpecialProducts
+        {
+            get => Mod.ImportSpecialProducts;
+
+            set => Mod.ImportSpecialProducts = value;
+        }
+
+        [XmlElement("GoodsImportFeeSlider")]
+        public float GoodsImportFee
+        {
+            get => Mod.GoodsImportFee;
+
+            set => Mod.GoodsImportFee = Math.Max(0f, Math.Min(Mod.MaxGoodsImportFee, value));
+        }
+
         /// <summary>
         /// Load settings from XML file.
         /// </summary>
