@@ -707,7 +707,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 {
                     problemStruct = Notification.AddProblems(problemStruct, Notification.Problem1.NoInputProducts);
                 }
-                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource1, TempOutput, 1, CustomInputBuffer1);
+                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource1, TempOutput, 1, CustomInputBuffer1, m_inputCapacity1);
             }
             if (m_inputResource2 != CustomTransferReason.Reason.None)
             {
@@ -716,7 +716,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 {
                     problemStruct = Notification.AddProblems(problemStruct, Notification.Problem1.NoInputProducts);
                 }
-                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource2, TempOutput, 2, CustomInputBuffer2);
+                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource2, TempOutput, 2, CustomInputBuffer2, m_inputCapacity2);
             }
             if (m_inputResource3 != CustomTransferReason.Reason.None)
             {
@@ -725,7 +725,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 {
                     problemStruct = Notification.AddProblems(problemStruct, Notification.Problem1.NoInputProducts);
                 }
-                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource3, TempOutput, 4, CustomInputBuffer3);
+                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource3, TempOutput, 4, CustomInputBuffer3, m_inputCapacity3);
             }
             if (m_inputResource4 != CustomTransferReason.Reason.None)
             {
@@ -734,7 +734,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 {
                     problemStruct = Notification.AddProblems(problemStruct, Notification.Problem1.NoInputProducts);
                 }
-                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource4, TempOutput, 8, CustomInputBuffer4);
+                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource4, TempOutput, 8, CustomInputBuffer4, m_inputCapacity4);
             }
             if (m_inputResource5 != CustomTransferReason.Reason.None)
             {
@@ -743,7 +743,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 {
                     problemStruct = Notification.AddProblems(problemStruct, Notification.Problem1.NoInputProducts);
                 }
-                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource5, TempOutput, 16, CustomInputBuffer5);
+                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource5, TempOutput, 16, CustomInputBuffer5, m_inputCapacity5);
             }
             if (m_inputResource6 != CustomTransferReason.Reason.None)
             {
@@ -752,7 +752,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 {
                     problemStruct = Notification.AddProblems(problemStruct, Notification.Problem1.NoInputProducts);
                 }
-                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource6, TempOutput, 32, CustomInputBuffer6);
+                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource6, TempOutput, 32, CustomInputBuffer6, m_inputCapacity6);
             }
             if (m_inputResource7 != CustomTransferReason.Reason.None)
             {
@@ -761,7 +761,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 {
                     problemStruct = Notification.AddProblems(problemStruct, Notification.Problem1.NoInputProducts);
                 }
-                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource7, TempOutput, 64, CustomInputBuffer7);
+                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource7, TempOutput, 64, CustomInputBuffer7, m_inputCapacity7);
             }
             if (m_inputResource8 != CustomTransferReason.Reason.None)
             {
@@ -770,7 +770,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 {
                     problemStruct = Notification.AddProblems(problemStruct, Notification.Problem1.NoInputProducts);
                 }
-                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource8, TempOutput, 128, CustomInputBuffer8);
+                TempOutput = AddIncomingOffer(buildingID, ref buildingData, m_inputResource8, TempOutput, 128, CustomInputBuffer8, m_inputCapacity8);
             }
             buildingData.m_tempImport |= (byte)TempOutput;
             if (m_outputResource1 != CustomTransferReason.Reason.None && m_DeliveryVehicleCount != 0 && allow_delivery)
@@ -785,6 +785,8 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 {
                     var material = TransferManager.TransferReason.None;
                     TransferManager.TransferOffer offer9 = default;
+                    // the more delivery vehicles are free, the higher the priority. A home only starts to wait after its order is matched, so that can't be used here.
+                    offer9.Priority = Mathf.Clamp((m_DeliveryVehicleCount - count9) * 8 / m_DeliveryVehicleCount, 1, 7);
                     offer9.Building = buildingID;
                     offer9.Position = buildingData.m_position;
                     offer9.Amount = 1;
@@ -841,6 +843,8 @@ namespace IndustriesMeetsSunsetHarbor.AI
                     {
                         var material = TransferManager.TransferReason.None;
                         TransferManager.TransferOffer offer10 = default;
+                        // the more meals are ready, the higher the priority, as in the game's shops
+                        offer10.Priority = Mathf.Clamp(num28 * 8 / f, 1, 7);
                         offer10.Building = buildingID;
                         offer10.Position = buildingData.m_position;
                         offer10.Amount = Mathf.Min(num28 / 100, citizenWhoCanVisit);
@@ -1256,7 +1260,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
             }
         }
 
-        private int AddIncomingOffer(ushort buildingID, ref Building buildingData, CustomTransferReason.Reason inputResource, int tempOut, int tempOutOutside, int CustomInputBuffer)
+        private int AddIncomingOffer(ushort buildingID, ref Building buildingData, CustomTransferReason.Reason inputResource, int tempOut, int tempOutOutside, int CustomInputBuffer, float inputCapacity)
         {
             int count = 0;
             int cargo = 0;
@@ -1271,6 +1275,8 @@ namespace IndustriesMeetsSunsetHarbor.AI
             if (InputSize1 <= m_resourceThreshold)
             {
                 TransferManager.TransferOffer offer = default;
+                // the emptier the stock, the higher the priority, as in the game's factories
+                offer.Priority = inputCapacity > 0 ? Mathf.Clamp((int)((inputCapacity - InputSize1) * 8 / inputCapacity), 1, 7) : 1;
                 offer.Building = buildingID;
                 offer.Position = buildingData.m_position;
                 offer.Amount = 1;

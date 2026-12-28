@@ -57,6 +57,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                     if(material != TransferManager.TransferReason.None)
                     {
                         TransferManager.TransferOffer transferOffer = default;
+                        transferOffer.Priority = Singleton<SimulationManager>.instance.m_randomizer.Int32(8u); // as in the game's FindVisitPlace
                         transferOffer.Citizen = citizenID;
                         transferOffer.Position = homeBuildingData.m_position;
                         transferOffer.Amount = 1;
@@ -87,6 +88,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                     if(material != TransferManager.TransferReason.None)
                     {
                         TransferManager.TransferOffer transferOffer = default;
+                        transferOffer.Priority = Singleton<SimulationManager>.instance.m_randomizer.Int32(8u); // as in the game's FindVisitPlace
                         transferOffer.Citizen = citizenID;
                         transferOffer.Position = homeBuildingData.m_position;
                         transferOffer.Amount = 1;
