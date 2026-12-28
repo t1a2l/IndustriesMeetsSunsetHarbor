@@ -287,7 +287,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
 
         public override void GetMaterialAmount(ushort buildingID, ref Building data, TransferManager.TransferReason material, out int amount, out int max)
         {
-            if (material == TransferManager.TransferReason.Fish)
+            if (material == (TransferManager.TransferReason)m_outputResource)
             {
                 amount = data.m_customBuffer2 * 100;
                 max = m_storageBufferSize;

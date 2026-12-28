@@ -58,6 +58,26 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                         {
                             fishFarmAI.m_outputResource = (TransferManager.TransferReason)CustomTransferReason.Reason.Seaweed;
                         }
+                        else if (__instance.name.Contains("Algae Aquaculture Tanks"))
+                        {
+                            fishFarmAI.m_outputResource = (TransferManager.TransferReason)CustomTransferReason.Reason.Algae;
+                        }
+                        else if (__instance.name.Contains("Fish Aquaculture Dock") || __instance.name.Contains("Seaweed Aquaculture Dock"))
+                        {
+                            // these two docks were saved with the vanilla AI, which has no extractors
+                            Object.DestroyImmediate(oldAI);
+                            var newAI = (PrefabAI)__instance.gameObject.AddComponent<AquacultureFarmAI>();
+                            PrefabUtil.TryCopyAttributes(oldAI, newAI, false);
+                        }
+                    }
+                    if (oldAI is ProcessingFacilityAI fishHatcheryAI && __instance.name.Contains("Fish Hatchery") && fishHatcheryAI.m_inputResource1 == TransferManager.TransferReason.Food)
+                    {
+                        // the hatchery feeds on what the fishmeal factory makes
+                        fishHatcheryAI.m_inputResource1 = (TransferManager.TransferReason)CustomTransferReason.Reason.FishMeal;
+                    }
+                    if (__instance.GetComponent<PrefabAI>() is AquacultureFarmAI aquacultureFarmAI)
+                    {
+                        SetAquacultureOutput(__instance.name, aquacultureFarmAI);
                     }
                 }
                 if (__instance.m_class.m_service == ItemClass.Service.PlayerIndustry)
@@ -206,6 +226,26 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.Ship;
                                 extendedUniqueFactoryAI.m_outputVehicleCount1 = 0;
                             }
+                            else if (__instance.name.Contains("Bioplastics Factory"))
+                            {
+                                extendedUniqueFactoryAI.m_inputResource1 = [CustomTransferReason.Reason.Algae, CustomTransferReason.Reason.Seaweed, CustomTransferReason.Reason.Crops];
+                                extendedUniqueFactoryAI.m_inputResource2 = [CustomTransferReason.Reason.Fish, CustomTransferReason.Reason.Shellfish, CustomTransferReason.Reason.None];
+                                extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.ForestProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                                extendedUniqueFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.Petrol, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                                extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.Plastics;
+                                extendedUniqueFactoryAI.m_outputRate1 = 500;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
+                            }
+                            else if (__instance.name.Contains("Fishmeal Factory"))
+                            {
+                                extendedUniqueFactoryAI.m_inputResource1 = [CustomTransferReason.Reason.Algae, CustomTransferReason.Reason.Seaweed, CustomTransferReason.Reason.Crops];
+                                extendedUniqueFactoryAI.m_inputResource2 = [CustomTransferReason.Reason.Fish, CustomTransferReason.Reason.Anchovy, CustomTransferReason.Reason.None];
+                                extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.AnimalProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                                extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.FishMeal;
+                                extendedUniqueFactoryAI.m_outputRate1 = 400;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
+                                extendedUniqueFactoryAI.m_outputVehicleCount1 = 15;
+                            }
                             SetMissingInputRates(__instance.name, extendedUniqueFactoryAI);
                         }
                     }
@@ -283,6 +323,31 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             catch (Exception e)
             {
                 LogHelper.Error("InitializePrefabBuildingPatch Error: " + e.ToString());
+            }
+        }
+
+        // The docks were saved before the mod had these resources, so they still have crops or fish as their product. A dock with any other product keeps it.
+        private static void SetAquacultureOutput(string name, AquacultureFarmAI ai)
+        {
+            if (ai.m_outputResource is not (CustomTransferReason.Reason.None or CustomTransferReason.Reason.Crops or CustomTransferReason.Reason.Fish))
+            {
+                return;
+            }
+            if (name.Contains("Algae"))
+            {
+                ai.m_outputResource = CustomTransferReason.Reason.Algae;
+            }
+            else if (name.Contains("Seaweed"))
+            {
+                ai.m_outputResource = CustomTransferReason.Reason.Seaweed;
+            }
+            else if (name.Contains("Mussels"))
+            {
+                ai.m_outputResource = CustomTransferReason.Reason.Mussels;
+            }
+            else if (ai.m_outputResource == CustomTransferReason.Reason.None)
+            {
+                ai.m_outputResource = CustomTransferReason.Reason.Fish;
             }
         }
 
