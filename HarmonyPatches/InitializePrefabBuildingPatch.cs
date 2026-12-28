@@ -276,6 +276,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 if (oldAI is RestaurantAI restaurantAI)
                 {
                     __instance.m_class = RestaurantInfo.GetItemClass(__instance.m_class);
+                    RestaurantRecipes.UpdateSavedResources(restaurantAI);
                 }
             }
             catch (Exception e)

@@ -40,7 +40,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                     else
                     {
                         object value = DeserializeSingleObject(package, type, reader, expectedType);
-                        if(type.Name == "String" && expectedType.Name == "String[]")
+                        if(type.Name == "String" && expectedType?.Name == "String[]")
                         {
                             Array array = Array.CreateInstance(expectedType.GetElementType(), 1);
                             array.SetValue(value, 0);
@@ -54,7 +54,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogError($"Error while deserialization Field '{field.Name}' of type '{behaviour.GetType().Name}'");
+                    Debug.LogError($"Error while deserialization Field '{name}' of type '{behaviour.GetType().Name}'");
                     throw ex;
                 }
             }
@@ -72,10 +72,6 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             string text = reader.ReadString();
             type = Type.GetType(text);
             name = reader.ReadString();
-            if(behaviour.GetType().Name == "RestaurantAI")
-            {
-                return true;
-            }
             if (type == null)
             {
                 type = Type.GetType(ResolveLegacyType(text, ref m_ResolveLegacyTypeHandler));
