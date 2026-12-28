@@ -277,6 +277,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 {
                     __instance.m_class = RestaurantInfo.GetItemClass(__instance.m_class);
                     RestaurantRecipes.UpdateSavedResources(restaurantAI);
+                    RestaurantRecipes.SetMissingRecipes(__instance.name, restaurantAI);
                 }
             }
             catch (Exception e)
