@@ -23,6 +23,7 @@ namespace IndustriesMeetsSunsetHarbor.Utils
             var harmony = new Harmony("t1a2l.IndustriesMeetsSunsetHarbor");
             harmony.PatchAll(Assembly.GetExecutingAssembly());
             BuildingTooltipIconsPatch.Apply(harmony);
+            IndustryInfoViewPanelPatch.Apply(harmony);
         }
 
         public static void UnpatchAll()
