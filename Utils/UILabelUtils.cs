@@ -15,6 +15,14 @@ namespace IndustriesMeetsSunsetHarbor.Utils
         private delegate void UpdateComponentHierarchyDelegate(UIComponent instance, bool force = false);
         private static UpdateComponentHierarchyDelegate UpdateComponentHierarchy = AccessTools.MethodDelegate<UpdateComponentHierarchyDelegate>(typeof(UIComponent).GetMethod("UpdateComponentHierarchy", BindingFlags.Instance | BindingFlags.NonPublic), null, false);
 
+        /// <summary>
+        /// Puts spaces in the names that are written as one word: "RedMeat" becomes "Red Meat". Fishmeal really is one word.
+        /// </summary>
+        public static string GetReadableName(string text)
+        {
+            return Regex.Replace((text ?? "").Replace("FishMeal", "Fishmeal"), "(?<=[a-z])(?=[A-Z])", " ");
+        }
+
         public static string GetResourceName(CustomTransferReason.Reason reason)
         {
             if (reason >= CustomTransferReason.Reason.MealsDeliveryLow && reason != CustomTransferReason.Reason.None)
@@ -33,7 +41,7 @@ namespace IndustriesMeetsSunsetHarbor.Utils
         public static void SetFittedText(UILabel label, string text, float maxTextScale, float width, float height)
         {
             const float minTextScale = 0.4f;
-            text = Regex.Replace(text ?? "", "(?<=[a-z])(?=[A-Z])", " ");
+            text = GetReadableName(text);
             label.text = text;
             label.textScale = maxTextScale;
             if (label.font == null || !label.font.isValid)
@@ -44,6 +52,11 @@ namespace IndustriesMeetsSunsetHarbor.Utils
             {
                 label.textScale = Mathf.Max(minTextScale, label.textScale - 0.025f);
             }
+        }
+
+        public static float GetTextWidth(UILabel label)
+        {
+            return label.font == null || !label.font.isValid ? label.width : Mathf.Min(label.width, Measure(label, label.text, label.width).x);
         }
 
         private static bool Fits(UILabel label, string text, float width, float height)

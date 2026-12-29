@@ -15,7 +15,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
     {
         [HarmonyPatch(typeof(CityServiceWorldInfoPanel), "OnSetTarget")]
         [HarmonyPostfix]
-        public static void PostSetTarget(CityServiceWorldInfoPanel __instance, ref InstanceID ___m_InstanceID, ref UIProgressBar ___m_outputBuffer, ref UILabel ___m_outputLabel, ref UISprite ___m_arrow3, ref UISprite ___m_outputSprite, ref UIButton ___m_ShowIndustryInfoButton, ref UIPanel ___m_outputSection, ref UIPanel ___m_inputOutputSection, ref UIPanel ___m_inputSection, ref UIPanel ___m_VariationPanel)
+        public static void PostSetTarget(CityServiceWorldInfoPanel __instance, ref InstanceID ___m_InstanceID, ref UIProgressBar ___m_inputBuffer, ref UILabel ___m_inputLabel, ref UISprite ___m_inputSprite, ref UIProgressBar ___m_outputBuffer, ref UILabel ___m_outputLabel, ref UISprite ___m_arrow1, ref UISprite ___m_arrow2, ref UISprite ___m_arrow3, ref UISprite ___m_outputSprite, ref UIButton ___m_ShowIndustryInfoButton, ref UIPanel ___m_outputSection, ref UIPanel ___m_inputOutputSection, ref UIPanel ___m_inputSection, ref UIPanel ___m_VariationPanel)
         {
             ushort building = ___m_InstanceID.Building;
 	    Building data = Singleton<BuildingManager>.instance.m_buildings.m_buffer[building];
@@ -23,6 +23,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             FishingHarborAI m_fishingHarborAI = data.Info.GetAI() as FishingHarborAI;
             FishFarmAI m_fishFarmAI = data.Info.GetAI() as FishFarmAI;
             ExtractingFacilityAI m_extractingFacilityAI = data.Info.GetAI() as ExtractingFacilityAI;
+            ProcessingFacilityAI m_processingFacilityAI = data.Info.GetAI() as ProcessingFacilityAI;
             TransferManager.TransferReason outputResource = TransferManager.TransferReason.None;
             ___m_ShowIndustryInfoButton.isVisible = false;
             ___m_VariationPanel.isVisible = false;
@@ -50,6 +51,16 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 ___m_outputSprite.atlas = AtlasUtils.GetResourceAtlas((CustomTransferReason.Reason)outputResource);
                 ___m_outputSprite.spriteName = AtlasUtils.GetSpriteName((CustomTransferReason.Reason)outputResource);
             }
+            if (m_processingFacilityAI != null)
+            {
+                // the game only knows the names, colors and pictures of its own resources, and other buildings may have left another atlas on the sprites
+                string input = ShowResource(m_processingFacilityAI.m_inputResource1, ___m_inputBuffer, ___m_inputLabel, ___m_inputSprite);
+                string output = ShowResource(m_processingFacilityAI.m_outputResource, ___m_outputBuffer, ___m_outputLabel, ___m_outputSprite);
+                string tooltip = StringUtils.SafeFormat(Locale.Get("INUDSTRYBUILDING_PROCESSINGTOOLTIP"), input, output);
+                ___m_arrow1.tooltip = tooltip;
+                ___m_arrow2.tooltip = tooltip;
+                ___m_arrow3.tooltip = tooltip;
+            }
             if (m_extractingFacilityAI != null)
             {
                 ___m_outputBuffer.progressColor = Managers.ResourceColors.Get(m_extractingFacilityAI.m_outputResource);
@@ -63,6 +74,16 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 AquacultureExtractorPanel.Init();
             }
             AquacultureExtractorPanel.ExtractorDropdownCheck();
+        }
+
+        private static string ShowResource(TransferManager.TransferReason resource, UIProgressBar buffer, UILabel label, UISprite sprite)
+        {
+            string name = UILabelUtils.GetReadableName(UILabelUtils.GetResourceName((CustomTransferReason.Reason)resource));
+            buffer.progressColor = Managers.ResourceColors.Get(resource);
+            label.text = name;
+            sprite.atlas = AtlasUtils.GetResourceAtlas((CustomTransferReason.Reason)resource);
+            sprite.spriteName = AtlasUtils.GetSpriteName((CustomTransferReason.Reason)resource);
+            return name;
         }
 
         [HarmonyPatch(typeof(CityServiceWorldInfoPanel), "UpdateBindings")]

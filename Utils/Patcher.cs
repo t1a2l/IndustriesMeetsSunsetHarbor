@@ -1,4 +1,5 @@
 using HarmonyLib;
+using IndustriesMeetsSunsetHarbor.HarmonyPatches;
 using System.Reflection;
 
 namespace IndustriesMeetsSunsetHarbor.Utils
@@ -21,6 +22,7 @@ namespace IndustriesMeetsSunsetHarbor.Utils
             // Harmony.DEBUG = true;
             var harmony = new Harmony("t1a2l.IndustriesMeetsSunsetHarbor");
             harmony.PatchAll(Assembly.GetExecutingAssembly());
+            BuildingTooltipIconsPatch.Apply(harmony);
         }
 
         public static void UnpatchAll()

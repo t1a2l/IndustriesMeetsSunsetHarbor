@@ -6,6 +6,7 @@ using UnityEngine;
 using IndustriesMeetsSunsetHarbor.Managers;
 using TransferManagerCore;
 using System.Linq;
+using IndustriesMeetsSunsetHarbor.UI;
 using IndustriesMeetsSunsetHarbor.Utils;
 
 namespace IndustriesMeetsSunsetHarbor.AI
@@ -1662,77 +1663,17 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 LocaleFormatter.Info2,
                 text_prod,
             ]));
-            bool flag1 = m_inputResource1.Count(r => r != CustomTransferReason.Reason.None) != 0;
-            string text1 = flag1 ? GetTransfersNames(m_inputResource1) : string.Empty;
-            bool flag2 = m_inputResource2.Count(r => r != CustomTransferReason.Reason.None) != 0;
-            string text2 = flag2 ? GetTransfersNames(m_inputResource2) : string.Empty;
-            bool flag3 = m_inputResource3.Count(r => r != CustomTransferReason.Reason.None) != 0;
-            string text3 = flag3 ? GetTransfersNames(m_inputResource3) : string.Empty;
-            bool flag4 = m_inputResource4.Count(r => r != CustomTransferReason.Reason.None) != 0;
-            string text4 = flag4 ? GetTransfersNames(m_inputResource4) : string.Empty;
-            bool flag5 = m_inputResource5.Count(r => r != CustomTransferReason.Reason.None) != 0;
-            string text5 = flag5 ? GetTransfersNames(m_inputResource5) : string.Empty;
-            bool flag6 = m_inputResource6.Count(r => r != CustomTransferReason.Reason.None) != 0;
-            string text6 = flag6 ? GetTransfersNames(m_inputResource6) : string.Empty;
-            bool flag7 = m_inputResource7.Count(r => r != CustomTransferReason.Reason.None) != 0;
-            string text7 = flag7 ? GetTransfersNames(m_inputResource7) : string.Empty;
-            bool flag8 = m_inputResource8.Count(r => r != CustomTransferReason.Reason.None) != 0;
-            string text8 = flag8 ? GetTransfersNames(m_inputResource8) : string.Empty;
-            bool flag9 = m_outputResource1 != CustomTransferReason.Reason.None;
-            string text9 = ((m_outputResource1 == CustomTransferReason.Reason.None) ? string.Empty : AtlasUtils.GetSpriteName(m_outputResource1, false));
-            bool flag10 = m_outputResource2 != CustomTransferReason.Reason.None;
-            string text10 = ((m_outputResource2 == CustomTransferReason.Reason.None) ? string.Empty : AtlasUtils.GetSpriteName(m_outputResource2, false));
-
-            string addTooltip = TooltipHelper.Format(
-            [
-                "arrowVisible",
-                "true",
-                "input1Visible",
-                flag1.ToString(),
-                "input2Visible",
-                flag2.ToString(),
-                "input3Visible",
-                flag3.ToString(),
-                "input4Visible",
-                flag4.ToString(),
-                "input5Visible",
-                flag5.ToString(),
-                "input6Visible",
-                flag6.ToString(),
-                "input7Visible",
-                flag7.ToString(),
-                "input8Visible",
-                flag8.ToString(),
-                "output1Visible",
-                flag9.ToString(),
-                "output2Visible",
-                flag10.ToString()
-            ]);
-            string addTooltip2 = TooltipHelper.Format(
-            [
-                "input1",
-                text1,
-                "input2",
-                text2,
-                "input3",
-                text3,
-                "input4",
-                text4,
-                "input5",
-                text5,
-                "input6",
-                text6,
-                "input7",
-                text7,
-                "input8",
-                text8,
-                "output1",
-                text9,
-                "output2",
-                text10
-            ]);
-            baseTooltip = TooltipHelper.Append(baseTooltip, addTooltip);
-            return TooltipHelper.Append(baseTooltip, addTooltip2);
+            // the game picks the tooltip with the icons by its fields, so exactly the fields of the vanilla factories are needed:
+            // unique factories don't have the workplaces there
+            if (this is not ExtendedUniqueFactoryAI)
+            {
+                baseTooltip = TooltipHelper.Append(baseTooltip, TooltipHelper.Format(LocaleFormatter.WorkplaceCount,
+                    LocaleFormatter.FormatGeneric("AIINFO_WORKPLACES_ACCUMULATION", [(m_workPlaceCount0 + m_workPlaceCount1 + m_workPlaceCount2 + m_workPlaceCount3).ToString()])));
+            }
+            var inputs = new[] { m_inputResource1, m_inputResource2, m_inputResource3, m_inputResource4, m_inputResource5, m_inputResource6, m_inputResource7, m_inputResource8 }
+                .SelectMany(slot => slot).Concat([m_lineInputResource]).Where(r => r != CustomTransferReason.Reason.None).Distinct().ToArray();
+            var outputs = new[] { m_outputResource1, m_outputResource2, m_lineOutputResource }.Where(r => r != CustomTransferReason.Reason.None).ToArray();
+            return TooltipHelper.Append(baseTooltip, BuildingTooltipIcons.Format(inputs, outputs));
         }
 
         public override string GetLocalizedStats(ushort buildingID, ref Building data)
@@ -2111,11 +2052,6 @@ namespace IndustriesMeetsSunsetHarbor.AI
             };
         }
 
-        private string GetTransfersNames(CustomTransferReason.Reason[] transferReasons)
-        {
-            return string.Join("/\n", transferReasons.Where(r => r != CustomTransferReason.Reason.None).Select(r => AtlasUtils.GetSpriteName(r, false)).ToArray());
-        }
-
         private int AddIncomingOffer(ushort buildingID, ref Building buildingData, CustomTransferReason.Reason[] transferReasons, int tempOut, int tempOutOutside,
             int InputBufferSize, int CustomInputBuffer, byte parkID, DistrictManager instance)
         {
@@ -2197,14 +2133,19 @@ namespace IndustriesMeetsSunsetHarbor.AI
             {
                 if (reasons[i] != CustomTransferReason.Reason.None && buffers.Get((int)reasons[i]) > 0)
                 {
-                    // index 0 → quality 2 (High), index 1 → 1 (Medium), index 2+ → 0 (Low)
-                    return (byte)Mathf.Max(0, 2 - i);
+                    return GetInputQuality(i);
                 }
             }
             return 0;
         }
 
-        private bool IsUniqueMaterialType(TransferManager.TransferReason material)
+        // The alternatives of a slot are in the order of their quality: index 0 → quality 2 (High), index 1 → 1 (Medium), index 2+ → 0 (Low)
+        public static byte GetInputQuality(int index)
+        {
+            return (byte)Mathf.Max(0, 2 - index);
+        }
+
+        public static bool IsUniqueMaterialType(TransferManager.TransferReason material)
         {
             return material == (TransferManager.TransferReason)CustomTransferReason.Reason.BakedGoods ||
                 material == (TransferManager.TransferReason)CustomTransferReason.Reason.BeverageProducts ||
