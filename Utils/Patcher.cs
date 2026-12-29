@@ -24,6 +24,7 @@ namespace IndustriesMeetsSunsetHarbor.Utils
             harmony.PatchAll(Assembly.GetExecutingAssembly());
             BuildingTooltipIconsPatch.Apply(harmony);
             IndustryInfoViewPanelPatch.Apply(harmony);
+            FishingInfoViewPanelPatch.Apply(harmony);
         }
 
         public static void UnpatchAll()

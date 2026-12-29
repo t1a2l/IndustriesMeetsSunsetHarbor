@@ -301,7 +301,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             }
         }
 
-        private static string GetTooltip(Reason reason)
+        public static string GetTooltip(Reason reason)
         {
             if (reason < Reason.MealsDeliveryLow)
             {
@@ -313,7 +313,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             return name + Environment.NewLine + Environment.NewLine + Locale.Get("RESOURCEDESCRIPTION", ((TransferManager.TransferReason)reason).ToString());
         }
 
-        private static string GetName(Reason reason)
+        public static string GetName(Reason reason)
         {
             return UILabelUtils.GetReadableName(UILabelUtils.GetResourceName(reason));
         }
