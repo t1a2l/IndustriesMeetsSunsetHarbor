@@ -5,6 +5,7 @@ using ColossalFramework;
 using ColossalFramework.Globalization;
 using ColossalFramework.UI;
 using ICities;
+using IndustriesMeetsSunsetHarbor.HarmonyPatches;
 using IndustriesMeetsSunsetHarbor.Managers;
 using TransferManagerCore;
 using UnityEngine;
@@ -489,7 +490,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             if (m_resourcePanel.isVisible)
             {
                 bool isFarming = buildingInfo.m_class.m_subService == ItemClass.SubService.PlayerIndustryFarming;
-                bool isFishing = buildingInfo.m_class.m_service == ItemClass.Service.Fishing;
+                bool isFishing = buildingInfo.m_class.m_service == ItemClass.Service.Fishing || WarehouseAIPatch.IsFishWarehouse(buildingInfo);
                 if (isFarming)
                 {
                     m_selectedTransferReasons = m_transferReasonsFarming;

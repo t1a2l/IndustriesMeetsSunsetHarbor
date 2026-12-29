@@ -1,5 +1,6 @@
 using HarmonyLib;
 using System;
+using TransferManagerCore;
 
 namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
 {
@@ -26,6 +27,10 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             if (__instance.m_resourceType != TransferManager.TransferReason.None)
             {
                 string name = __instance.m_resourceType.ToString();
+                if (__instance.m_resourceType == (TransferManager.TransferReason)CustomTransferReason.Reason.Algae)
+                {
+                    name = "Algae";
+                }
                 name = name.Replace("Grain", "Crops");
                 name = name.Replace("Flours", "Flour");
                 name = name.Replace("Metals", "Metal");

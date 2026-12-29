@@ -58,7 +58,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                         {
                             fishFarmAI.m_outputResource = (TransferManager.TransferReason)CustomTransferReason.Reason.Seaweed;
                         }
-                        else if (__instance.name.Contains("Algae Aquaculture Tanks"))
+                        else if (__instance.name.Contains("Algae Aquaculture Tanks") || __instance.name.Contains("Algae Tanks"))
                         {
                             fishFarmAI.m_outputResource = (TransferManager.TransferReason)CustomTransferReason.Reason.Algae;
                         }
@@ -226,15 +226,9 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.Ship;
                                 extendedUniqueFactoryAI.m_outputVehicleCount1 = 0;
                             }
-                            else if (__instance.name.Contains("Bioplastics Factory"))
+                            else if (IsBioplasticsFactory(__instance.name))
                             {
-                                extendedUniqueFactoryAI.m_inputResource1 = [CustomTransferReason.Reason.Algae, CustomTransferReason.Reason.Seaweed, CustomTransferReason.Reason.Crops];
-                                extendedUniqueFactoryAI.m_inputResource2 = [CustomTransferReason.Reason.Fish, CustomTransferReason.Reason.Shellfish, CustomTransferReason.Reason.None];
-                                extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.ForestProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
-                                extendedUniqueFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.Petrol, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
-                                extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.Plastics;
-                                extendedUniqueFactoryAI.m_outputRate1 = 500;
-                                extendedUniqueFactoryAI.m_outputRate2 = 0;
+                                SetBioplasticsProduction(extendedUniqueFactoryAI);
                             }
                             else if (__instance.name.Contains("Fishmeal Factory"))
                             {
@@ -248,6 +242,15 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                             }
                             SetMissingInputRates(__instance.name, extendedUniqueFactoryAI);
                         }
+                    }
+                    else if (oldAI is ExtendedUniqueFactoryAI savedFactoryAI && IsBioplasticsFactory(__instance.name) && HasNoInputs(savedFactoryAI))
+                    {
+                        // the newer asset was saved with the AI of the mod but without any inputs
+                        SetBioplasticsProduction(savedFactoryAI);
+                        savedFactoryAI.m_inputRate1 = 150;
+                        savedFactoryAI.m_inputRate2 = 150;
+                        savedFactoryAI.m_inputRate3 = 150;
+                        savedFactoryAI.m_inputRate4 = 150;
                     }
                     else if (oldAI is ExtractingFacilityAI extractingFacilityAI && !__instance.name.Contains("Sub"))
                     {
@@ -334,6 +337,11 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 {
                     farmWarehouse.m_storageType = TransferManager.TransferReason.None;
                 }
+                // the sorting facility was saved for fish only, now each kind of fish can be selected in its panel
+                if (oldAI is WarehouseAI fishWarehouse && WarehouseAIPatch.IsFishWarehouse(__instance) && fishWarehouse.m_storageType == TransferManager.TransferReason.Fish)
+                {
+                    fishWarehouse.m_storageType = TransferManager.TransferReason.None;
+                }
                 if (oldAI is RestaurantAI restaurantAI)
                 {
                     __instance.m_class = RestaurantInfo.GetItemClass(__instance.m_class);
@@ -345,6 +353,29 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             {
                 LogHelper.Error("InitializePrefabBuildingPatch Error: " + e.ToString());
             }
+        }
+
+        private static bool IsBioplasticsFactory(string name)
+        {
+            return name.Contains("Bioplastics Factory") || name.Contains("BioPlastic Factory");
+        }
+
+        private static void SetBioplasticsProduction(ExtendedUniqueFactoryAI ai)
+        {
+            ai.m_inputResource1 = [CustomTransferReason.Reason.Algae, CustomTransferReason.Reason.Seaweed, CustomTransferReason.Reason.Crops];
+            ai.m_inputResource2 = [CustomTransferReason.Reason.Fish, CustomTransferReason.Reason.Shellfish, CustomTransferReason.Reason.None];
+            ai.m_inputResource3 = [CustomTransferReason.Reason.ForestProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+            ai.m_inputResource4 = [CustomTransferReason.Reason.Petrol, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+            ai.m_outputResource1 = CustomTransferReason.Reason.Plastics;
+            ai.m_outputRate1 = 500;
+            ai.m_outputRate2 = 0;
+        }
+
+        private static bool HasNoInputs(ExtendedUniqueFactoryAI ai)
+        {
+            CustomTransferReason.Reason[][] inputs = [ai.m_inputResource1, ai.m_inputResource2, ai.m_inputResource3, ai.m_inputResource4,
+                ai.m_inputResource5, ai.m_inputResource6, ai.m_inputResource7, ai.m_inputResource8];
+            return inputs.All(resources => resources == null || resources.All(r => r == CustomTransferReason.Reason.None));
         }
 
         // The docks were saved before the mod had these resources, so they still have crops or fish as their product. A dock with any other product keeps it.

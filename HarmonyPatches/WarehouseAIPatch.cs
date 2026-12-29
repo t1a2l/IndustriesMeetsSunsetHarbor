@@ -11,6 +11,38 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
     [HarmonyPatch(typeof(WarehouseAI))]
     public static class WarehouseAIPatch
     {
+        // a warehouse for all kinds of fish, one kind at a time
+        public static bool IsFishWarehouse(BuildingInfo info)
+        {
+            return info != null && info.name.Contains("Seafood Sorting");
+        }
+
+        // a new sorting facility starts with fish, as it did when fish was its only resource
+        [HarmonyPatch(typeof(WarehouseAI), "CreateBuilding")]
+        [HarmonyPostfix]
+        public static void CreateBuilding(WarehouseAI __instance, ushort buildingID, ref Building data)
+        {
+            if (IsFishWarehouse(__instance.m_info) && __instance.m_storageType == TransferManager.TransferReason.None)
+            {
+                __instance.SetTransferReason(buildingID, ref data, TransferManager.TransferReason.Fish);
+            }
+        }
+
+        // A facility from an older save has no selected resource, but it still stores fish.
+        // When the player selected no resource, the building has the problem of a missing resource and is left as it is.
+        [HarmonyPatch(typeof(WarehouseAI), "BuildingLoaded")]
+        [HarmonyPostfix]
+        public static void BuildingLoaded(WarehouseAI __instance, ref Building data)
+        {
+            if (IsFishWarehouse(__instance.m_info) && __instance.m_storageType == TransferManager.TransferReason.None
+                && data.m_seniors == byte.MaxValue && data.m_adults == byte.MaxValue
+                && (data.m_problems & Notification.Problem1.ResourceNotSelected).IsNone)
+            {
+                data.m_seniors = (byte)TransferManager.TransferReason.Fish;
+                data.m_adults = (byte)TransferManager.TransferReason.Fish;
+            }
+        }
+
         [HarmonyPatch(typeof(WarehouseAI), "ProduceGoods")]
         [HarmonyPrefix]
         public static bool ProduceGoods(WarehouseAI __instance, ushort buildingID, ref Building buildingData, ref Building.Frame frameData, int productionRate, int finalProductionRate, ref Citizen.BehaviourData behaviour, int aliveWorkerCount, int totalWorkerCount, int workPlaceCount, int aliveVisitorCount, int totalVisitorCount, int visitPlaceCount, ref int ___m_subStations)

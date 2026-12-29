@@ -119,26 +119,24 @@ namespace IndustriesMeetsSunsetHarbor.Managers
 
         public static bool CheckIfSameAquacultureType(BuildingInfo aquacultureFarm, BuildingInfo aquacultureExtractor)
         {
-            if(aquacultureFarm != null && aquacultureExtractor != null)
+            if (aquacultureFarm == null || aquacultureExtractor == null)
             {
-                if(aquacultureFarm.name.Contains("Algae") && aquacultureExtractor.name.Contains("Algae"))
-                {
-                    return true;
-                }
-                else if(aquacultureFarm.name.Contains("Fish") && aquacultureExtractor.name.Contains("Mixed"))
-                {
-                    return true;
-                }
-                else if(aquacultureFarm.name.Contains("Mussels") && aquacultureExtractor.name.Contains("Mussels"))
-                {
-                    return true;
-                }
-                else if(aquacultureFarm.name.Contains("Seaweed") && aquacultureExtractor.name.Contains("Seaweed"))
-                {
-                    return true;
-                }
+                return false;
             }
-            return false;
+            var farmType = GetAquacultureType(aquacultureFarm.name);
+            return farmType != null && farmType == GetAquacultureType(aquacultureExtractor.name);
+        }
+
+        // The names of the newer assets all start with "(Fish)", so the fish type is only for a name without any other type
+        private static string GetAquacultureType(string name)
+        {
+            string[] types = ["Algae", "Mussels", "Seaweed", "Trout"];
+            var type = types.FirstOrDefault(name.Contains);
+            if (type == null && (name.Contains("Fish") || name.Contains("Mixed")))
+            {
+                type = "Fish";
+            }
+            return type;
         }
 
         public static ushort GetAquacultureFarm(ushort extractorId)
