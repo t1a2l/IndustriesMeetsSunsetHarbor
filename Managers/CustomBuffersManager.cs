@@ -70,7 +70,16 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             public readonly void RemoveQuality(TransferManager.TransferReason reason, byte quality, int amount)
             {
                 var buckets = GetQualityBuckets(reason);
-                buckets[quality] = Mathf.Max(0, buckets[quality] - amount);
+                int taken = Mathf.Min(buckets[quality], amount);
+                buckets[quality] -= taken;
+                amount -= taken;
+                // one bucket can have less than a full truck, the rest comes from the others so that they still add up to the stock
+                for (int q = 2; q >= 0 && amount > 0; q--)
+                {
+                    taken = Mathf.Min(buckets[q], amount);
+                    buckets[q] -= taken;
+                    amount -= taken;
+                }
             }
 
             public readonly byte GetBestAvailableQuality(TransferManager.TransferReason reason, int threshold = 8000)
