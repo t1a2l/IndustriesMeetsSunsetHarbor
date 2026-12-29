@@ -106,6 +106,9 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         private UISprite m_resourceSprite;
 
+        // the icon of the resource in each quality bar: high, medium, low
+        private readonly UISprite[] m_qualitySprites = new UISprite[3];
+
         private string m_resourceName;
 
         private TransferManager.TransferReason[] m_selectedTransferReasons;
@@ -121,8 +124,6 @@ namespace IndustriesMeetsSunsetHarbor.UI
         private UIProgressBar m_qualityProgressBarMed;
 
         private UIProgressBar m_qualityProgressBarLow;
-
-        private UILabel m_qualityLabel;
 
         private UILabel m_qualityLabelHigh;
 
@@ -332,45 +333,38 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_qualityProgressBarMed.zOrder = 0;
             m_qualityProgressBarLow.zOrder = 0;
 
-            m_qualityProgressBarHigh.relativePosition = new Vector3(-10f, 20f);
-            m_qualityProgressBarMed.relativePosition = new Vector3(44f, 20f);
-            m_qualityProgressBarLow.relativePosition = new Vector3(98f, 20f);
+            m_qualityProgressBarHigh.relativePosition = new Vector3(-10f, -4f);
+            m_qualityProgressBarMed.relativePosition = new Vector3(44f, -4f);
+            m_qualityProgressBarLow.relativePosition = new Vector3(98f, -4f);
 
             m_qualityProgressBarHigh.isVisible = false;
             m_qualityProgressBarMed.isVisible = false;
             m_qualityProgressBarLow.isVisible = false;
 
-            GameObject ResourceLabel0 = Instantiate(m_resourceLabel.gameObject, m_buffer.transform);
             GameObject ResourceLabel1 = Instantiate(m_resourceLabel.gameObject, m_buffer.transform);
             GameObject ResourceLabel2 = Instantiate(m_resourceLabel.gameObject, m_buffer.transform);
             GameObject ResourceLabel3 = Instantiate(m_resourceLabel.gameObject, m_buffer.transform);
 
-            m_qualityLabel = ResourceLabel0.GetComponent<UILabel>();
             m_qualityLabelHigh = ResourceLabel1.GetComponent<UILabel>();
             m_qualityLabelMed = ResourceLabel2.GetComponent<UILabel>();
             m_qualityLabelLow = ResourceLabel3.GetComponent<UILabel>();
 
-            m_qualityLabel.name = "QualityLabel";
             m_qualityLabelHigh.name = "QualityLabelHigh";
             m_qualityLabelMed.name = "QualityLabelMed";
             m_qualityLabelLow.name = "QualityLabelLow";
 
-            m_qualityLabel.relativePosition = new Vector3(0f, 95f);
-            m_qualityLabelHigh.relativePosition = new Vector3(-55f, 55f);
-            m_qualityLabelMed.relativePosition = new Vector3(0f, 55f);
-            m_qualityLabelLow.relativePosition = new Vector3(55f, 55f);
+            m_qualityLabelHigh.relativePosition = new Vector3(-55f, 31f);
+            m_qualityLabelMed.relativePosition = new Vector3(0f, 31f);
+            m_qualityLabelLow.relativePosition = new Vector3(55f, 31f);
 
-            m_qualityLabel.textColor = new Color32(255, 255, 255, 255);
             m_qualityLabelHigh.textColor = new Color32(255, 255, 255, 255);
             m_qualityLabelMed.textColor = new Color32(255, 255, 255, 255);
             m_qualityLabelLow.textColor = new Color32(255, 255, 255, 255);
 
-            m_qualityLabel.text = "Quality";
             m_qualityLabelHigh.text = "High\n★★★";
             m_qualityLabelMed.text = "Med\n★★";
             m_qualityLabelLow.text = "Low\n★";
 
-            m_qualityLabel.opacity = 0f;
             m_qualityLabelHigh.opacity = 0f;
             m_qualityLabelMed.opacity = 0f;
             m_qualityLabelLow.opacity = 0f;
@@ -422,6 +416,18 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_resourceDescription.relativePosition = new Vector3(23f, 336f);
             m_resourceDescription.height = 95f;
             m_resourceSprite = Find<UISprite>("ResourceIcon");
+            for (int i = 0; i < m_qualitySprites.Length; i++)
+            {
+                var sprite = Instantiate(m_resourceSprite.gameObject, m_buffer.transform, false).GetComponent<UISprite>();
+                sprite.name = "QualityIcon" + QualityDisplay.Names[2 - i];
+                sprite.anchor = UIAnchorStyle.None;
+                sprite.isInteractive = false;
+                sprite.size = new Vector2(26f, 26f);
+                sprite.relativePosition = new Vector3(m_buffer.width / 2f + (i - 1) * 54f - 13f, -12f);
+                sprite.isVisible = false;
+                sprite.BringToFront();
+                m_qualitySprites[i] = sprite;
+            }
             Find<UIButton>("Close").eventClick += delegate (UIComponent c, UIMouseEventParameter r)
             {
                 Hide();
@@ -452,14 +458,19 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_qualityProgressBarMed.isVisible = visible;
             m_qualityProgressBarLow.isVisible = visible;
             float opacity = visible ? 1f : 0f;
-            m_qualityLabel.opacity = opacity;
             m_qualityLabelHigh.opacity = opacity;
             m_qualityLabelMed.opacity = opacity;
             m_qualityLabelLow.opacity = opacity;
-            // the name stands above the three bars, with the icon beside it
-            m_resourceLabel.width = visible ? m_buffer.width - 30f : m_buffer.width;
-            m_resourceLabel.relativePosition = visible ? new Vector3(30f, -22f) : new Vector3(0f, 60f);
-            m_resourceSprite.relativePosition = visible ? new Vector3(0f, -30f) : new Vector3(73f, 22f);
+            // the icon is in each of the three bars and the name stands once below them
+            m_resourceLabel.width = m_buffer.width;
+            m_resourceLabel.relativePosition = new Vector3(0f, visible ? 71f : 60f);
+            m_resourceSprite.isVisible = !visible;
+            foreach (var sprite in m_qualitySprites)
+            {
+                sprite.isVisible = visible;
+                sprite.atlas = m_resourceSprite.atlas;
+                sprite.spriteName = m_resourceSprite.spriteName;
+            }
         }
 
         private void RefreshDropdownLists()
@@ -588,13 +599,13 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 int low = qualityBuckets[0];
 
                 m_qualityProgressBarHigh.value = high / (float)warehouseAI.m_storageCapacity;
-                m_qualityProgressBarHigh.progressColor = new Color32(255, 215, 0, 255); // Gold
+                m_qualityProgressBarHigh.progressColor = QualityDisplay.Colors[2];
 
                 m_qualityProgressBarMed.value = med / (float)warehouseAI.m_storageCapacity;
-                m_qualityProgressBarMed.progressColor = new Color32(192, 192, 192, 255); // Silver
+                m_qualityProgressBarMed.progressColor = QualityDisplay.Colors[1];
 
                 m_qualityProgressBarLow.value = low / (float)warehouseAI.m_storageCapacity;
-                m_qualityProgressBarLow.progressColor = new Color32(205, 127, 50, 255); // Bronze
+                m_qualityProgressBarLow.progressColor = QualityDisplay.Colors[0];
             }
             else
             {

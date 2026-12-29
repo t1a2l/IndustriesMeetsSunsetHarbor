@@ -68,9 +68,12 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         private List<string> m_outputItems;
 
-        private List<UIPanel> m_tempInputs = [];
+        // made for the selected building only
+        private readonly List<UIComponent> m_tempParts = [];
 
         private readonly List<SplitBuffer> m_splitBuffers = [];
+
+        private readonly List<QualityBar> m_qualityBars = [];
 
         private const float INPUT_SLOT_WIDTH = 122f;
 
@@ -90,6 +93,14 @@ namespace IndustriesMeetsSunsetHarbor.UI
             public int m_inputIndex;
             public CustomTransferReason.Reason m_reason;
             public string m_label;
+            public UIProgressBar m_bar;
+        }
+
+        // the bar for one quality of the product
+        private struct QualityBar
+        {
+            public CustomTransferReason.Reason m_reason;
+            public int m_quality;
             public UIProgressBar m_bar;
         }
 
@@ -201,13 +212,21 @@ namespace IndustriesMeetsSunsetHarbor.UI
         protected override void OnSetTarget()
         {
             base.OnSetTarget();
-            foreach (var panel in m_tempInputs)
+            foreach (var part in m_tempParts)
             {
-                if (panel != null)
-                    Destroy(panel.gameObject);
+                if (part != null)
+                {
+                    // Destroy waits until the end of the frame: until then Find would still give the labels of the
+                    // previous building in place of the real ones, and the slot would keep its old name and icon
+                    part.parent?.RemoveUIComponent(part);
+                    part.gameObject.SetActive(false);
+                    part.transform.SetParent(null, false);
+                    Destroy(part.gameObject);
+                }
             }
-            m_tempInputs.Clear();
+            m_tempParts.Clear();
             m_splitBuffers.Clear();
+            m_qualityBars.Clear();
             m_inputItems = [];
             m_outputItems = [];
             ushort building = m_InstanceID.Building;
@@ -265,8 +284,13 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 UILabelUtils.SetFittedText(uILabel, GetOutputResourceName(ref m_outputItems, i), 0.8125f, INPUT_SLOT_WIDTH, NAME_HEIGHT);
                 uISprite.atlas = GetOutputResourceAtlas(ref m_outputItems, i);
                 uISprite.spriteName = GetOutputResourceSpriteName(ref m_outputItems, i);
+                // the slot may have shown the quality bars of the previously selected building
+                bool hasQuality = HasQuality(GetOutputResource(ref m_outputItems, i));
+                // the size comes first, because a change of the size also moves the icon
+                uISprite.size = hasQuality ? new Vector2(22, 22) : new Vector2(30, 30);
                 uILabel.relativePosition = new Vector3(-30, 145);
                 uISprite.relativePosition = new Vector3(15, 113);
+                uISprite.isVisible = !hasQuality;
                 UIProgressBar uIProgressBar = m_outputs.items[i].Find<UIProgressBar>("ProductBuffer");
                 UISprite ArrowEnd = m_outputs.items[i].Find<UISprite>("ArrowEnd");
                 UISprite BigArrow = m_outputs.items[i].Find<UISprite>("Big Arrow");
@@ -275,6 +299,11 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 ArrowEnd.relativePosition = new Vector3(-9, 31);
                 BigArrow.relativePosition = new Vector3(55, 9);
                 ProductStorage.relativePosition = new Vector3(35, -46);
+                uIProgressBar.isVisible = !hasQuality;
+                if (hasQuality)
+                {
+                    MakeQualityBars(ProductStorage, uIProgressBar, uILabel, uISprite, GetOutputResource(ref m_outputItems, i));
+                }
             }
             m_VariationPanel.isVisible = false;
             var IsCarFactory = false;
@@ -433,6 +462,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 }                
             }
             UpdateSplitBuffers();
+            UpdateQualityBars();
             for (int i = 0; i < m_outputResourceCount; i++)
             {
                 UIProgressBar uIProgressBar = m_outputs.items[i].Find<UIProgressBar>("ProductBuffer");
@@ -910,13 +940,123 @@ namespace IndustriesMeetsSunsetHarbor.UI
         {
             var reasons = transferReasons.Where(r => r != CustomTransferReason.Reason.None).ToArray();
             float boxWidth = parent.width / reasons.Length;
+            // one of them is enough, so they share a border
+            var frame = AlternativesFrame.Add(parent);
+            AlternativesFrame.Place(frame, 0f, 68f, parent.width, 76f);
+            m_tempParts.Add(frame);
+            // the arrow starts at the border, not between the boxes
+            parent.Find<UISprite>("Arrow").zOrder = 0;
             for (int i = 0; i < reasons.Length; i++)
             {
+                if (i > 0)
+                {
+                    AddSmallText(parent, "AlternativesOr", AlternativesFrame.Or, new Color32(206, 224, 230, 255), i * boxWidth - 12f, 24f);
+                }
                 string label = GetInputResourceName(reasons[i]);
                 var tempStorage = MakeStorageBox(parent, label, reasons[i], i * boxWidth, boxWidth, out UIProgressBar buffer);
                 tempStorage.Show();
-                m_tempInputs.Add(tempStorage);
+                m_tempParts.Add(tempStorage);
+                if (HasQuality(m_extendedUniqueFactoryAI.m_outputResource1))
+                {
+                    // which of the alternatives is used decides the quality of the product
+                    int quality = ExtendedProcessingFacilityAI.GetInputQuality(Array.IndexOf(transferReasons, reasons[i]));
+                    AddSmallText(parent, "QualityStars", QualityDisplay.Stars[quality], QualityDisplay.Colors[quality], i * boxWidth, boxWidth);
+                    label += " (" + QualityDisplay.Names[quality] + " quality)";
+                }
                 m_splitBuffers.Add(new SplitBuffer { m_inputIndex = inputIndex, m_reason = reasons[i], m_label = label, m_bar = buffer });
+            }
+        }
+
+        // the simulation only keeps the quality of the first product, and only for the finished goods
+        private bool HasQuality(CustomTransferReason.Reason product)
+        {
+            return product != CustomTransferReason.Reason.None && product == m_extendedUniqueFactoryAI.m_outputResource1
+                && ExtendedProcessingFacilityAI.IsUniqueMaterialType((TransferManager.TransferReason)product);
+        }
+
+        // a text in the row above the storage boxes of a slot
+        private void AddSmallText(UIPanel parent, string name, string text, Color32 color, float x, float width)
+        {
+            var label = Instantiate(parent.Find<UILabel>("ResourceLabel").gameObject, parent.transform, false).GetComponent<UILabel>();
+            label.name = name;
+            label.anchor = UIAnchorStyle.None;
+            label.autoSize = false;
+            label.textAlignment = UIHorizontalAlignment.Center;
+            label.textColor = color;
+            label.textScale = 0.7f;
+            label.text = text;
+            label.size = new Vector2(width, 14f);
+            label.relativePosition = new Vector3(x, 66f);
+            label.Show();
+            // the copy has the order of the original, which may be behind the border
+            label.BringToFront();
+            m_tempParts.Add(label);
+        }
+
+        // three bars in place of the one storage bar, as in the warehouse panel, with the icon in each of them and the name once below them
+        private void MakeQualityBars(UIPanel storage, UIProgressBar buffer, UILabel label, UISprite icon, CustomTransferReason.Reason reason)
+        {
+            const float middle = 32f, top = 109f, height = 64f, gap = 3f;
+            float barWidth = m_outputResourceCount > 1 ? 38f : 58f;
+            for (int i = 0; i < 3; i++)
+            {
+                int quality = 2 - i; // from high to low
+                float center = middle + (i - 1) * (barWidth + gap);
+
+                var bar = Instantiate(buffer.gameObject, storage.transform, false).GetComponent<UIProgressBar>();
+                bar.name = "QualityBuffer" + QualityDisplay.Names[quality];
+                bar.anchor = UIAnchorStyle.None;
+                bar.progressColor = QualityDisplay.Colors[quality];
+                // the bar is rotated by 90 degrees, so its width is the height on screen
+                bar.size = new Vector2(height, barWidth);
+                bar.relativePosition = new Vector3(center - height / 2f, top + (height - barWidth) / 2f);
+                bar.Show();
+                m_tempParts.Add(bar);
+                m_qualityBars.Add(new QualityBar { m_reason = reason, m_quality = quality, m_bar = bar });
+
+                var text = Instantiate(label.gameObject, storage.transform, false).GetComponent<UILabel>();
+                text.name = "QualityLabel" + QualityDisplay.Names[quality];
+                text.anchor = UIAnchorStyle.None;
+                text.autoSize = false;
+                text.wordWrap = false;
+                text.isInteractive = false; // the tooltip of the bar is behind it
+                text.textAlignment = UIHorizontalAlignment.Center;
+                text.textScale = 0.8125f;
+                text.text = QualityDisplay.Names[quality] + "\n" + QualityDisplay.Stars[quality];
+                text.size = new Vector2(barWidth, 30f);
+                text.relativePosition = new Vector3(center - barWidth / 2f, top + height - 34f);
+                text.Show();
+                m_tempParts.Add(text);
+
+                var picture = Instantiate(icon.gameObject, storage.transform, false).GetComponent<UISprite>();
+                picture.name = "QualityIcon" + QualityDisplay.Names[quality];
+                picture.anchor = UIAnchorStyle.None;
+                picture.isInteractive = false;
+                picture.relativePosition = new Vector3(center - picture.width / 2f, top + 5f);
+                picture.Show();
+                picture.BringToFront();
+                m_tempParts.Add(picture);
+            }
+
+            UILabelUtils.SetFittedText(label, UILabelUtils.GetResourceName(reason), 0.8125f, INPUT_SLOT_WIDTH, 16f);
+            label.relativePosition = new Vector3(middle - label.width / 2f, top + height + 5f);
+        }
+
+        private void UpdateQualityBars()
+        {
+            if (m_qualityBars.Count == 0)
+            {
+                return;
+            }
+            var custom_buffers = CustomBuffersManager.ReadCustomBuffer(m_InstanceID.Building);
+            int capacity = m_extendedUniqueFactoryAI.GetOutputBufferSize1(m_InstanceID.Building, ref Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building]);
+            foreach (var bar in m_qualityBars)
+            {
+                int amount = custom_buffers.ReadQualityBuckets((TransferManager.TransferReason)bar.m_reason)[bar.m_quality];
+                bar.m_bar.value = IndustryWorldInfoPanel.SafelyNormalize(amount, capacity);
+                bar.m_bar.tooltip = QualityDisplay.Names[bar.m_quality] + " quality" + Environment.NewLine + StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"),
+                    IndustryWorldInfoPanel.FormatResource((uint)amount), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)capacity, (TransferManager.TransferReason)bar.m_reason))
+                    + Environment.NewLine + Environment.NewLine + StringUtils.SafeFormat(Locale.Get("RESOURCEDESCRIPTION", bar.m_reason.ToString()));
             }
         }
 

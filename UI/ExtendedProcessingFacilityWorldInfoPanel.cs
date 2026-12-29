@@ -125,6 +125,8 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         private UILabel m_or2;
 
+        private UIPanel m_choiceFrame;
+
         private ResourceBox m_mainOutput;
 
         private ResourceBox m_subOutput;
@@ -288,6 +290,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_lineArrows = [CloneArrow(m_arrow1, "LineArrow1"), CloneArrow(m_arrow2, "LineArrow2"), CloneArrow(m_arrow3, "LineArrow3")];
             m_or1 = AddOrLabel("Or1");
             m_or2 = AddOrLabel("Or2");
+            m_choiceFrame = AlternativesFrame.Add(m_inputSection);
             m_subOutput = new ResourceBox(Instantiate(outputPanel.gameObject, m_outputSection.transform, false).GetComponent<UIPanel>(), "Output2");
             m_input1 = new ResourceBox(inputPanel, null);
             m_mainOutput = new ResourceBox(outputPanel, null);
@@ -914,7 +917,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
         }
 
         // One input and one output look like the game's own panel, a second input or a sub output adds a row.
-        // Resources that can replace each other are closer together, with "or" between them.
+        // Resources that can replace each other are closer together, with "or" between them and a border around them.
         // A second production line has a row of its own below all that.
         private void PlaceProduction(bool twoInputs, bool twoOutputs, int choiceCount, bool secondLine)
         {
@@ -925,7 +928,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             bool twoRows = twoInputs || twoOutputs;
             float outputHeight = twoOutputs ? rowStep + boxHeight : boxHeight;
             float choicesHeight = choiceCount * choiceHeight + (choiceCount - 1) * orHeight;
-            float height = choice ? Mathf.Max(choicesHeight, outputHeight) : twoRows ? rowStep + boxHeight : 37f;
+            float height = choice ? Mathf.Max(choicesHeight + 2f * AlternativesFrame.Margin, outputHeight) : twoRows ? rowStep + boxHeight : 37f;
             float middle = choice || twoRows ? (height - boxHeight) / 2f : -0.5f;
             float outputTop = twoOutputs ? (height - outputHeight) / 2f : middle;
 
@@ -952,12 +955,14 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_input3.panel.isVisible = choiceCount > 2;
             m_or1.isVisible = choiceCount > 1;
             m_or2.isVisible = choiceCount > 2;
+            m_choiceFrame.isVisible = choice;
             if (choice)
             {
                 float top = (height - choicesHeight) / 2f;
                 m_input1.Place(16f, top, boxWidth, choiceHeight, 0.8125f);
                 m_input2.Place(16f, top + choiceHeight + orHeight, boxWidth, choiceHeight, 0.8125f);
                 m_input3.Place(16f, top + 2f * (choiceHeight + orHeight), boxWidth, choiceHeight, 0.8125f);
+                AlternativesFrame.Place(m_choiceFrame, 16f, top, boxWidth, choicesHeight);
                 m_or1.relativePosition = new Vector3(16f, top + choiceHeight);
                 m_or2.relativePosition = new Vector3(16f, top + 2f * choiceHeight + orHeight);
             }
@@ -977,9 +982,10 @@ namespace IndustriesMeetsSunsetHarbor.UI
             for (int i = 0; i < m_inputArrows.Length; i++)
             {
                 m_inputArrows[i].isVisible = i < inputCount;
-                PlaceArrow(m_inputArrows[i], 18f, inputPanels[i].relativePosition.y + inputPanels[i].height / 2f, 26f, 26f);
+                PlaceArrow(m_inputArrows[i], choice ? 12f : 18f, inputPanels[i].relativePosition.y + inputPanels[i].height / 2f, 26f, 26f);
             }
-            PlaceArrow(m_arrow2, 201f, height / 2f, 26f, arrowHeight);
+            // the border needs some of the room between the inputs and the outputs
+            PlaceArrow(m_arrow2, 201f, height / 2f, choice ? 21f : 26f, arrowHeight);
             PlaceArrow(m_arrow3, 185f, outputTop + boxHeight / 2f, 26f, 26f);
             m_arrow4.isVisible = twoOutputs;
             PlaceArrow(m_arrow4, subWidth - 1f + subArrow, outputTop + rowStep + boxHeight / 2f, subArrow, subArrow);
@@ -1002,7 +1008,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             label.size = new Vector2(160f, 16f);
             label.textAlignment = UIHorizontalAlignment.Center;
             label.verticalAlignment = UIVerticalAlignment.Middle;
-            label.text = "or";
+            label.text = AlternativesFrame.Or;
             label.isVisible = false;
             return label;
         }
