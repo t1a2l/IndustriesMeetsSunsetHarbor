@@ -1,5 +1,6 @@
 using System;
 using ColossalFramework;
+using ColossalFramework.Math;
 using HarmonyLib;
 using IndustriesMeetsSunsetHarbor.Managers;
 using IndustriesMeetsSunsetHarbor.Utils;
@@ -41,6 +42,20 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 data.m_seniors = (byte)TransferManager.TransferReason.Fish;
                 data.m_adults = (byte)TransferManager.TransferReason.Fish;
             }
+        }
+
+        // The game returns null for the added products, so no truck would be sent
+        [HarmonyPatch(typeof(WarehouseAI), "GetTransferVehicleService")]
+        [HarmonyPrefix]
+        public static bool GetTransferVehicleService(TransferManager.TransferReason material, ItemClass.Level level, ref Randomizer randomizer, ref VehicleInfo __result)
+        {
+            if (!TruckUtils.IsTruckMaterial(material))
+            {
+                return true;
+            }
+
+            __result = TruckUtils.GetTruck(material, level, ref randomizer);
+            return false;
         }
 
         [HarmonyPatch(typeof(WarehouseAI), "ProduceGoods")]
