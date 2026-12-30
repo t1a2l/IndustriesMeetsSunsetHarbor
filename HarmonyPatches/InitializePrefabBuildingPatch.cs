@@ -11,6 +11,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
     [HarmonyPatch(typeof(BuildingInfo), "InitializePrefab")]
     public static class InitializePrefabBuildingPatch
     {
+        private const string JewelryStoreName = "Jewelry Store";
+
         [HarmonyPrefix]
         public static void Prefix(BuildingInfo __instance)
         {
@@ -24,6 +26,11 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                         Object.DestroyImmediate(oldAI);
                         var newAI = (PrefabAI)__instance.gameObject.AddComponent<ResourceMarketAI>();
                         PrefabUtil.TryCopyAttributes(oldAI, newAI, false);
+                    }
+                    // made from the fish market, so it was saved with the AI of the market
+                    else if (oldAI is MarketAI or ResourceMarketAI && IsJewelryStore(__instance.name))
+                    {
+                        SetJewelryStore(__instance, oldAI);
                     }
                     if (oldAI is FishingHarborAI fishingHarborAI)
                     {
@@ -275,8 +282,27 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_outputRate2 = 0;
                                 extendedUniqueFactoryAI.m_outputVehicleCount1 = 15;
                             }
+                            else if (IsJewelryWorkshop(__instance.name))
+                            {
+                                SetJewelryProduction(extendedUniqueFactoryAI);
+                                // an asset of its own, so it produces as much as it was saved with
+                                var savedFactory = (UniqueFactoryAI)oldAI;
+                                extendedUniqueFactoryAI.m_outputRate1 = savedFactory.m_outputRate;
+                                extendedUniqueFactoryAI.m_outputVehicleCount1 = savedFactory.m_outputVehicleCount;
+                            }
                             SetMissingInputRates(__instance.name, extendedUniqueFactoryAI);
                         }
+                    }
+                    else if (oldAI is ExtendedUniqueFactoryAI savedJewelryAI && IsJewelryWorkshop(__instance.name)
+                        && (HasNoInputs(savedJewelryAI) || savedJewelryAI.m_outputResource1 != CustomTransferReason.Reason.LuxuryProducts))
+                    {
+                        // saved with the AI of the mod, but still with the recipe of the factory that the asset was made from
+                        SetJewelryProduction(savedJewelryAI);
+                        savedJewelryAI.m_inputRate1 = 100;
+                        savedJewelryAI.m_inputRate2 = 100;
+                        savedJewelryAI.m_inputRate3 = 100;
+                        savedJewelryAI.m_inputRate4 = 100;
+                        savedJewelryAI.m_outputRate1 = 200;
                     }
                     else if (oldAI is ExtendedUniqueFactoryAI savedFactoryAI && IsBioplasticsFactory(__instance.name) && HasNoInputs(savedFactoryAI))
                     {
@@ -294,6 +320,18 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                             extractingFacilityAI.m_outputResource = (TransferManager.TransferReason)CustomTransferReason.Reason.Fruits;
                             extractingFacilityAI.m_outputRate = 1000;
                         }
+                    }
+                    else if (oldAI is ProcessingFacilityAI materialFactoryAI && IsMaterialFactory(__instance.name))
+                    {
+                        Object.DestroyImmediate(oldAI);
+                        var newAI = __instance.gameObject.AddComponent<ExtendedProcessingFacilityAI>();
+                        PrefabUtil.TryCopyAttributes<PrefabAI>(oldAI, newAI, false);
+                        newAI.m_outputVehicleCount1 = materialFactoryAI.m_outputVehicleCount;
+                        SetMaterialProduction(__instance.name, newAI);
+                    }
+                    else if (oldAI is ExtendedProcessingFacilityAI savedMaterialFactoryAI && IsMaterialFactory(__instance.name) && HasNoRecipeOfItsOwn(__instance.name, savedMaterialFactoryAI))
+                    {
+                        SetMaterialProduction(__instance.name, savedMaterialFactoryAI);
                     }
                     else if (oldAI is ProcessingFacilityAI processingFacilityAI && !__instance.name.Contains("Sub"))
                     {
@@ -395,6 +433,51 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             return name.Contains("Bioplastics Factory") || name.Contains("BioPlastic Factory");
         }
 
+        // The whole name, as other assets can also have a jewelry store in their name. An asset is called "package.name_Data" in the game.
+        public static bool IsJewelryStore(string name)
+        {
+            return name == JewelryStoreName || name.EndsWith("." + JewelryStoreName + "_Data");
+        }
+
+        private static void SetJewelryStore(BuildingInfo info, PrefabAI oldAI)
+        {
+            if (oldAI is not JewelryStoreAI storeAI)
+            {
+                Object.DestroyImmediate(oldAI);
+                storeAI = info.gameObject.AddComponent<JewelryStoreAI>();
+                PrefabUtil.TryCopyAttributes<PrefabAI>(oldAI, storeAI, false);
+            }
+            // The asset editor has no fields for these. Costs, workers and visitors stay as they were saved.
+            storeAI.m_incomingResource = JewelryStoreAI.Jewelry;
+            // twice what the jewelry is worth, so with the default import cost only the jewelry from the city earns money
+            storeAI.m_goodsSellPrice = 20000;
+            // room for a full truck when the store orders one
+            storeAI.m_goodsCapacity = 12000;
+            // fish is healthy, jewelry is not
+            storeAI.m_healthCareAccumulation = 0;
+        }
+
+        public static bool IsJewelryWorkshop(string name)
+        {
+            return name.Contains("Jewelry Workshop") && !name.Contains("Sub");
+        }
+
+        private static void SetJewelryProduction(ExtendedUniqueFactoryAI ai)
+        {
+            CustomTransferReason.Reason[] none = [CustomTransferReason.Reason.None, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+            ai.m_inputResource1 = [CustomTransferReason.Reason.Metals, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+            ai.m_inputResource2 = [CustomTransferReason.Reason.Glass, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+            ai.m_inputResource3 = [CustomTransferReason.Reason.ChemicalProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+            ai.m_inputResource4 = [CustomTransferReason.Reason.Leather, CustomTransferReason.Reason.Cotton, CustomTransferReason.Reason.None];
+            ai.m_inputResource5 = none;
+            ai.m_inputResource6 = none;
+            ai.m_inputResource7 = none;
+            ai.m_inputResource8 = none;
+            ai.m_outputResource1 = CustomTransferReason.Reason.LuxuryProducts;
+            ai.m_outputResource2 = CustomTransferReason.Reason.None;
+            ai.m_outputRate2 = 0;
+        }
+
         private static void SetBioplasticsProduction(ExtendedUniqueFactoryAI ai)
         {
             ai.m_inputResource1 = [CustomTransferReason.Reason.Algae, CustomTransferReason.Reason.Seaweed, CustomTransferReason.Reason.Crops];
@@ -406,7 +489,93 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             ai.m_outputRate2 = 0;
         }
 
-        private static bool HasNoInputs(ExtendedUniqueFactoryAI ai)
+        // Added buildings that make the materials without a building in the game. "Chemical Plant" does not match the game's Petrochemical Plant, because of its small c.
+        public static bool IsMaterialFactory(string name)
+        {
+            return (name.Contains("Vegetable Oil Mill") || name.Contains("Chemical Plant") || name.Contains("Tannery")) && !name.Contains("Sub");
+        }
+
+        // everything in the recipe is needed, so each input has a slot of its own
+        private static void SetMaterialProduction(string name, ExtendedProcessingFacilityAI ai)
+        {
+            ClearRecipe(ai);
+            ai.m_outputRate1 = 250;
+            if (name.Contains("Vegetable Oil Mill"))
+            {
+                ai.m_inputResource1 = [CustomTransferReason.Reason.Crops, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                ai.m_inputResource2 = [CustomTransferReason.Reason.Vegetables, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                ai.m_inputRate1 = 75;
+                ai.m_inputRate2 = 75;
+                ai.m_outputResource1 = CustomTransferReason.Reason.ProcessedVegetableOil;
+            }
+            else if (name.Contains("Chemical Plant"))
+            {
+                ai.m_inputResource1 = [CustomTransferReason.Reason.ProcessedVegetableOil, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                ai.m_inputResource2 = [CustomTransferReason.Reason.Petroleum, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                ai.m_inputResource3 = [CustomTransferReason.Reason.Metals, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                ai.m_inputRate1 = 75;
+                ai.m_inputRate2 = 75;
+                ai.m_inputRate3 = 50;
+                ai.m_outputResource1 = CustomTransferReason.Reason.ChemicalProducts;
+            }
+            else
+            {
+                ai.m_inputResource1 = [CustomTransferReason.Reason.RawHides, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                ai.m_inputResource2 = [CustomTransferReason.Reason.ChemicalProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+                ai.m_inputRate1 = 250;
+                ai.m_inputRate2 = 50;
+                ai.m_outputResource1 = CustomTransferReason.Reason.Leather;
+            }
+        }
+
+        private static void ClearRecipe(ExtendedProcessingFacilityAI ai)
+        {
+            ai.m_inputResource1 = NoResources();
+            ai.m_inputResource2 = NoResources();
+            ai.m_inputResource3 = NoResources();
+            ai.m_inputResource4 = NoResources();
+            ai.m_inputResource5 = NoResources();
+            ai.m_inputResource6 = NoResources();
+            ai.m_inputResource7 = NoResources();
+            ai.m_inputResource8 = NoResources();
+            ai.m_inputRate1 = 0;
+            ai.m_inputRate2 = 0;
+            ai.m_inputRate3 = 0;
+            ai.m_inputRate4 = 0;
+            ai.m_inputRate5 = 0;
+            ai.m_inputRate6 = 0;
+            ai.m_inputRate7 = 0;
+            ai.m_inputRate8 = 0;
+            ai.m_outputResource1 = CustomTransferReason.Reason.None;
+            ai.m_outputResource2 = CustomTransferReason.Reason.None;
+            ai.m_outputRate1 = 0;
+            ai.m_outputRate2 = 0;
+            ai.m_lineInputResource = CustomTransferReason.Reason.None;
+            ai.m_lineOutputResource = CustomTransferReason.Reason.None;
+            ai.m_lineInputRate = 0;
+            ai.m_lineOutputRate = 0;
+            ai.m_sharedVehicleCount = 0;
+        }
+
+        private static CustomTransferReason.Reason[] NoResources()
+        {
+            return [CustomTransferReason.Reason.None, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
+        }
+
+        // Saved without any inputs, or still with the recipe of the building that it was made from: another one of these factories, a pasture, a slaughterhouse or a milking parlour
+        private static bool HasNoRecipeOfItsOwn(string name, ExtendedProcessingFacilityAI ai)
+        {
+            var product = name.Contains("Vegetable Oil Mill") ? CustomTransferReason.Reason.ProcessedVegetableOil
+                : name.Contains("Chemical Plant") ? CustomTransferReason.Reason.ChemicalProducts : CustomTransferReason.Reason.Leather;
+            if (ai.m_outputResource1 != product && ai.m_outputResource1 is CustomTransferReason.Reason.ProcessedVegetableOil or CustomTransferReason.Reason.ChemicalProducts or CustomTransferReason.Reason.Leather)
+            {
+                return true;
+            }
+            return HasNoInputs(ai) || ai.m_outputResource1 is CustomTransferReason.Reason.Cows or CustomTransferReason.Reason.HighlandCows or CustomTransferReason.Reason.Sheep
+                or CustomTransferReason.Reason.Pigs or CustomTransferReason.Reason.AnimalProducts or CustomTransferReason.Reason.Milk;
+        }
+
+        private static bool HasNoInputs(ExtendedProcessingFacilityAI ai)
         {
             CustomTransferReason.Reason[][] inputs = [ai.m_inputResource1, ai.m_inputResource2, ai.m_inputResource3, ai.m_inputResource4,
                 ai.m_inputResource5, ai.m_inputResource6, ai.m_inputResource7, ai.m_inputResource8];

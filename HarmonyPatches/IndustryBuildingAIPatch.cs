@@ -16,7 +16,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         {
             CustomTransferReason.Reason reason = (CustomTransferReason.Reason)material;
 
-            if (reason < CustomTransferReason.Reason.MealsDeliveryLow)
+            // the game would also charge the full price for imported jewelry
+            if (reason < CustomTransferReason.Reason.MealsDeliveryLow && !CargoTruckAIPatch.IsImportDelivery)
             {
                 return true;
             }

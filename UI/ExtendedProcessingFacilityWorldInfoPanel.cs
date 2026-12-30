@@ -869,13 +869,15 @@ namespace IndustriesMeetsSunsetHarbor.UI
             var choices = ai.m_inputResource1.Where(r => r != CustomTransferReason.Reason.None).ToArray();
             var input1 = choices.Length > 0 ? choices[0] : CustomTransferReason.Reason.None;
             var input2 = ai.m_inputResource2.Where(r => r != CustomTransferReason.Reason.None).DefaultIfEmpty(CustomTransferReason.Reason.None).First();
+            var input3 = ai.m_inputResource3.Where(r => r != CustomTransferReason.Reason.None).DefaultIfEmpty(CustomTransferReason.Reason.None).First();
             bool twoInputs = input2 != CustomTransferReason.Reason.None;
+            bool threeInputs = twoInputs && input3 != CustomTransferReason.Reason.None;
             bool twoOutputs = ai.m_outputResource2 != CustomTransferReason.Reason.None;
 
             // when any one of several resources is enough, they are all shown with "or" between them
             int choiceCount = twoInputs ? 1 : Mathf.Clamp(choices.Length, 1, 3);
 
-            PlaceProduction(twoInputs, twoOutputs, choiceCount, ai.HasSecondLine);
+            PlaceProduction(threeInputs ? 3 : twoInputs ? 2 : 1, twoOutputs, choiceCount, ai.HasSecondLine);
             SetResource(m_input1, input1, (int)buffers.Get((int)input1), ai.GetInputBufferSize1(buildingID, ref data));
             SetResource(m_mainOutput, ai.m_outputResource1, (int)buffers.Get((int)ai.m_outputResource1), ai.GetOutputBufferSize1(buildingID, ref data));
             string inputs = UILabelUtils.GetResourceName(input1);
@@ -890,6 +892,11 @@ namespace IndustriesMeetsSunsetHarbor.UI
             {
                 SetResource(m_input2, input2, (int)buffers.Get((int)input2), ai.GetInputBufferSize2(buildingID, ref data));
                 inputs += ", " + UILabelUtils.GetResourceName(input2);
+            }
+            if (threeInputs)
+            {
+                SetResource(m_input3, input3, (int)buffers.Get((int)input3), ai.GetInputBufferSize3(buildingID, ref data));
+                inputs += ", " + UILabelUtils.GetResourceName(input3);
             }
             if (twoOutputs)
             {
@@ -916,19 +923,21 @@ namespace IndustriesMeetsSunsetHarbor.UI
             }
         }
 
-        // One input and one output look like the game's own panel, a second input or a sub output adds a row.
+        // One input and one output look like the game's own panel, each other input or a sub output adds a row.
         // Resources that can replace each other are closer together, with "or" between them and a border around them.
         // A second production line has a row of its own below all that.
-        private void PlaceProduction(bool twoInputs, bool twoOutputs, int choiceCount, bool secondLine)
+        private void PlaceProduction(int neededInputs, bool twoOutputs, int choiceCount, bool secondLine)
         {
             const float boxWidth = 160f, boxHeight = 35f, rowStep = 43f;
             const float subWidth = 130f, subHeight = 28f, subArrow = 18f;
             const float choiceHeight = 30f, orHeight = 16f;
             bool choice = choiceCount > 1;
+            bool twoInputs = neededInputs > 1;
             bool twoRows = twoInputs || twoOutputs;
+            float rowsHeight = (Mathf.Max(neededInputs, 2) - 1) * rowStep + boxHeight;
             float outputHeight = twoOutputs ? rowStep + boxHeight : boxHeight;
             float choicesHeight = choiceCount * choiceHeight + (choiceCount - 1) * orHeight;
-            float height = choice ? Mathf.Max(choicesHeight + 2f * AlternativesFrame.Margin, outputHeight) : twoRows ? rowStep + boxHeight : 37f;
+            float height = choice ? Mathf.Max(choicesHeight + 2f * AlternativesFrame.Margin, outputHeight) : twoRows ? rowsHeight : 37f;
             float middle = choice || twoRows ? (height - boxHeight) / 2f : -0.5f;
             float outputTop = twoOutputs ? (height - outputHeight) / 2f : middle;
 
@@ -952,7 +961,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             }
 
             m_input2.panel.isVisible = twoInputs || choiceCount > 1;
-            m_input3.panel.isVisible = choiceCount > 2;
+            m_input3.panel.isVisible = neededInputs > 2 || choiceCount > 2;
             m_or1.isVisible = choiceCount > 1;
             m_or2.isVisible = choiceCount > 2;
             m_choiceFrame.isVisible = choice;
@@ -970,15 +979,16 @@ namespace IndustriesMeetsSunsetHarbor.UI
             {
                 m_input1.Place(16f, twoInputs ? 0f : middle, boxWidth, boxHeight, 0.8125f);
                 m_input2.Place(16f, rowStep, boxWidth, boxHeight, 0.8125f);
+                m_input3.Place(16f, 2f * rowStep, boxWidth, boxHeight, 0.8125f);
             }
             m_mainOutput.Place(-1f, outputTop, boxWidth, boxHeight, 0.8125f);
             m_subOutput.panel.isVisible = twoOutputs;
             m_subOutput.Place(-1f, outputTop + rowStep + (boxHeight - subHeight) / 2f, subWidth, subHeight, 0.6875f);
 
-            float arrowHeight = choice ? height - 20f : twoRows ? 56f : 26f;
+            float arrowHeight = choice ? height - 20f : twoRows ? height - 22f : 26f;
             // each input has its own arrow
             UIPanel[] inputPanels = [m_input1.panel, m_input2.panel, m_input3.panel];
-            int inputCount = twoInputs ? 2 : choiceCount;
+            int inputCount = twoInputs ? neededInputs : choiceCount;
             for (int i = 0; i < m_inputArrows.Length; i++)
             {
                 m_inputArrows[i].isVisible = i < inputCount;

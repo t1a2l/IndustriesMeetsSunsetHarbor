@@ -46,13 +46,14 @@ namespace IndustriesMeetsSunsetHarbor.Managers
                 CustomTransferReason.Reason.Footwear,
                 CustomTransferReason.Reason.Furnitures,
                 CustomTransferReason.Reason.HouseParts,
+                CustomTransferReason.Reason.LuxuryProducts, // Jewelry
                 CustomTransferReason.Reason.PrintedProducts,
                 CustomTransferReason.Reason.Toys,
                 CustomTransferReason.Reason.Tupperware,
                 CustomTransferReason.Reason.TissuePaper
             ],
             [CustomTransferReason.Reason.FoodProducts, CustomTransferReason.Reason.BeverageProducts, CustomTransferReason.Reason.BakedGoods, CustomTransferReason.Reason.CannedFish],
-            [CustomTransferReason.Reason.Cloths, CustomTransferReason.Reason.Footwear],
+            [CustomTransferReason.Reason.Cloths, CustomTransferReason.Reason.Footwear, CustomTransferReason.Reason.LuxuryProducts],
             [CustomTransferReason.Reason.Furnitures, CustomTransferReason.Reason.Tupperware, CustomTransferReason.Reason.TissuePaper],
             [CustomTransferReason.Reason.ElectronicProducts, CustomTransferReason.Reason.Toys, CustomTransferReason.Reason.PrintedProducts]
         ];
@@ -60,7 +61,7 @@ namespace IndustriesMeetsSunsetHarbor.Managers
         // Words in the name of a building asset. Each one is the start of a word, with a space at the end it is the whole word. The first match counts.
         private static readonly KeyValuePair<ShopType, string[]>[] m_keywords =
         [
-            new(ShopType.Clothes, ["cloth", "fashion", "shoe", "sneaker", "footwear", "boutique", "apparel"]),
+            new(ShopType.Clothes, ["cloth", "fashion", "shoe", "sneaker", "footwear", "boutique", "apparel", "jewel"]),
             new(ShopType.Home, ["furniture", "ikea", "home depot", "homeware", "hardware", "household"]),
             new(ShopType.Electronics, ["electronic", "computer", "toy ", "toys ", "bookstore", "bookshop", "books "]),
             new(ShopType.Grocery, ["grocer", "supermarket", "market ", "bakery", "butcher", "deli ", "convenience", "food", "liquor"])
