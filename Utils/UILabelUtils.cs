@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using ColossalFramework.Globalization;
 using TransferManagerCore;
+using TransferManagerCore.CustomManager;
 using UnityEngine;
 
 namespace IndustriesMeetsSunsetHarbor.Utils
@@ -32,6 +33,37 @@ namespace IndustriesMeetsSunsetHarbor.Utils
             // the game's own names are needed here: its texts know Crops as "Grain" and ForestProducts as "Logs"
             // gives "RedMeat" for AnimalProducts and "Jewelry" for LuxuryProducts
             return Locale.Get("WAREHOUSEPANEL_RESOURCE", ((TransferManager.TransferReason)reason).ToString());
+        }
+
+        /// <summary>
+        /// The game looks for its own resources by name, the added ones only have a text in Transfer Manager Extended.
+        /// Empty when there is no text at all, so that no key of the game shows up.
+        /// </summary>
+        public static string GetResourceDescription(CustomTransferReason.Reason reason)
+        {
+            if (reason >= CustomTransferReason.Reason.MealsDeliveryLow)
+            {
+                return reason == CustomTransferReason.Reason.None ? string.Empty : GetReadableName(TransferManagerUtils.GetTransferReasonDescription((int)reason));
+            }
+            return Locale.Get("RESOURCEDESCRIPTION", ((TransferManager.TransferReason)reason).ToString());
+        }
+
+        // the line about imports of the materials that the game itself never imports
+        public static string GetImportText(CustomTransferReason.Reason reason)
+        {
+            if (!ImportProducts.Offered.Contains(reason))
+            {
+                return Locale.Get("RESOURCE_CANNOTBEIMPORTED");
+            }
+            string text = Locale.Get("RESOURCE_CANBEIMPORTED_COST");
+            return ImportProducts.ShopProducts.Contains(reason) ? text + " Only while the city does not make it itself." : text;
+        }
+
+        /// <summary>Adds the description below the other text of a tooltip.</summary>
+        public static string AddResourceDescription(string text, CustomTransferReason.Reason reason)
+        {
+            string description = GetResourceDescription(reason);
+            return string.IsNullOrEmpty(description) ? text : text + Environment.NewLine + Environment.NewLine + description;
         }
 
         /// <summary>

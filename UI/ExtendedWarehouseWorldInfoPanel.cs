@@ -1005,7 +1005,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         public static string GenerateResourceDescription(TransferManager.TransferReason resource, bool isForWarehousePanel = false)
         {
-            string text = Locale.Get("RESOURCEDESCRIPTION", resource.ToString());
+            string text = UILabelUtils.GetResourceDescription((CustomTransferReason.Reason)resource);
             if (resource == TransferManager.TransferReason.None)
             {
                 return text;
@@ -1016,7 +1016,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             {
                 TransferManager.TransferReason.Oil or TransferManager.TransferReason.Ore or TransferManager.TransferReason.Logs or TransferManager.TransferReason.Grain => text + "- " + Locale.Get("RESOURCE_CANBEIMPORTED_COST"),
                 TransferManager.TransferReason.Goods or TransferManager.TransferReason.Coal or TransferManager.TransferReason.Petrol or TransferManager.TransferReason.Food or TransferManager.TransferReason.Lumber => text + "- " + Locale.Get("RESOURCE_CANBEIMPORTED"),
-                _ => text + "- " + Locale.Get("RESOURCE_CANNOTBEIMPORTED"),
+                _ => text + "- " + UILabelUtils.GetImportText((CustomTransferReason.Reason)resource),
             };
             text += Environment.NewLine;
             text = resource != TransferManager.TransferReason.Food && resource != TransferManager.TransferReason.Coal && resource != TransferManager.TransferReason.Petrol && resource != TransferManager.TransferReason.Lumber && resource != TransferManager.TransferReason.Goods ? text + "- " + Locale.Get("RESOURCE_CANBEEXPORTED_COST") : text + "- " + Locale.Get("RESOURCE_CANBEEXPORTED");

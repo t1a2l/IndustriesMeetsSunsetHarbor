@@ -310,7 +310,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             string name = m_shownAnimals.Contains(reason)
                 ? string.Join(", ", m_shownAnimals.Select(GetName).ToArray())
                 : GetName(reason);
-            return name + Environment.NewLine + Environment.NewLine + Locale.Get("RESOURCEDESCRIPTION", ((TransferManager.TransferReason)reason).ToString());
+            return UILabelUtils.AddResourceDescription(name, reason);
         }
 
         public static string GetName(Reason reason)

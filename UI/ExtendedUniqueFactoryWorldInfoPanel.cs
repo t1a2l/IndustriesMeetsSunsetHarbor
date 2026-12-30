@@ -453,7 +453,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                     {
                         uIProgressBar.progressColor = Managers.ResourceColors.Get((TransferManager.TransferReason)transferReasons[0]);
                         text = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), FormatResource, formatResourceWithUnit);
-                        uIProgressBar.tooltip = text + Environment.NewLine + Environment.NewLine + StringUtils.SafeFormat(Locale.Get("RESOURCEDESCRIPTION", transferReasons[0].ToString()));
+                        uIProgressBar.tooltip = UILabelUtils.AddResourceDescription(text, transferReasons[0]);
                     }
                     else
                     {
@@ -474,7 +474,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 var formatResourceWithUnit = IndustryWorldInfoPanel.FormatResourceWithUnit((uint)capacity, (TransferManager.TransferReason)outputResource);
                 uIProgressBar.progressColor = Managers.ResourceColors.Get((TransferManager.TransferReason)outputResource);
                 text = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), FormatResource, formatResourceWithUnit);
-                uIProgressBar.tooltip = text + Environment.NewLine + Environment.NewLine + StringUtils.SafeFormat(Locale.Get("RESOURCEDESCRIPTION", outputResource.ToString()));
+                uIProgressBar.tooltip = UILabelUtils.AddResourceDescription(text, outputResource);
                 productStorage.tooltip = text;
             }
             if ((building.m_flags & Building.Flags.Collapsed) != 0)
@@ -1045,9 +1045,9 @@ namespace IndustriesMeetsSunsetHarbor.UI
             {
                 int amount = custom_buffers.ReadQualityBuckets((TransferManager.TransferReason)bar.m_reason)[bar.m_quality];
                 bar.m_bar.value = IndustryWorldInfoPanel.SafelyNormalize(amount, capacity);
-                bar.m_bar.tooltip = QualityDisplay.Names[bar.m_quality] + " quality" + Environment.NewLine + StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"),
-                    IndustryWorldInfoPanel.FormatResource((uint)amount), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)capacity, (TransferManager.TransferReason)bar.m_reason))
-                    + Environment.NewLine + Environment.NewLine + StringUtils.SafeFormat(Locale.Get("RESOURCEDESCRIPTION", bar.m_reason.ToString()));
+                string text = QualityDisplay.Names[bar.m_quality] + " quality" + Environment.NewLine + StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"),
+                    ResourceUnits.FormatAmount(bar.m_reason, amount), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)capacity, (TransferManager.TransferReason)bar.m_reason));
+                bar.m_bar.tooltip = UILabelUtils.AddResourceDescription(text, bar.m_reason);
             }
         }
 

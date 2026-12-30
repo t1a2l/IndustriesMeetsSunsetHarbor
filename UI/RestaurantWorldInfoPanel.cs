@@ -290,7 +290,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 string text = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), FormatResource, formatResourceWithUnit);
                 var inputResource = GetInputResource(ref items, i);
                 uIProgressBar.progressColor = Managers.ResourceColors.Get((TransferManager.TransferReason)inputResource);
-                uIProgressBar.tooltip = text + Environment.NewLine + Environment.NewLine + StringUtils.SafeFormat(Locale.Get("RESOURCEDESCRIPTION", inputResource.ToString()));
+                uIProgressBar.tooltip = UILabelUtils.AddResourceDescription(text, inputResource);
             }
             m_workplaces.text = StringUtils.SafeFormat(Locale.Get("UNIQUEFACTORYPANEL_WORKPLACES"), (restaurantAI.m_workPlaceCount0 + restaurantAI.m_workPlaceCount1 + restaurantAI.m_workPlaceCount2 + restaurantAI.m_workPlaceCount3).ToString());
             if ((building.m_flags & Building.Flags.Collapsed) != 0)
