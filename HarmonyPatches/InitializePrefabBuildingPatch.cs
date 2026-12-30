@@ -90,6 +90,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
 
                         if (newAI is ExtendedUniqueFactoryAI extendedUniqueFactoryAI)
                         {
+                            // the output rates are balanced so that each factory still earns money after its inputs and upkeep
                             if (__instance.name.Contains("Food Factory 01"))
                             {
                                 extendedUniqueFactoryAI.m_inputResource1 = [CustomTransferReason.Reason.AnimalProducts, CustomTransferReason.Reason.Pork, CustomTransferReason.Reason.None];
@@ -100,6 +101,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource6 = [CustomTransferReason.Reason.Plastics];
                                 extendedUniqueFactoryAI.m_inputResource7 = [CustomTransferReason.Reason.Metals];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.FoodProducts;
+                                extendedUniqueFactoryAI.m_outputRate1 = 2000;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Lemonade Factory 01"))
                             {
@@ -109,6 +112,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.Glass, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.Plastics, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.BeverageProducts;
+                                extendedUniqueFactoryAI.m_outputRate1 = 2000;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Bakery 01"))
                             {
@@ -116,6 +121,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource2 = [CustomTransferReason.Reason.Milk, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.Fruits, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.BakedGoods;
+                                extendedUniqueFactoryAI.m_outputRate1 = 1600;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Food Factory 02"))
                             {
@@ -125,6 +132,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.Plastics, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource5 = [CustomTransferReason.Reason.Metals, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.CannedFish;
+                                extendedUniqueFactoryAI.m_outputRate1 = 2000;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Furniture Factory 01"))
                             {
@@ -134,6 +143,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.ChemicalProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource5 = [CustomTransferReason.Reason.Paper, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.Furnitures;
+                                extendedUniqueFactoryAI.m_outputRate1 = 750;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Electronics Factory 01"))
                             {
@@ -141,11 +152,15 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource2 = [CustomTransferReason.Reason.Glass, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.Plastics, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.ElectronicProducts;
+                                extendedUniqueFactoryAI.m_outputRate1 = 850;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Industrial Steel Plant 01"))
                             {
                                 extendedUniqueFactoryAI.m_inputResource1 = [CustomTransferReason.Reason.Metals, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.IndustrialSteel;
+                                extendedUniqueFactoryAI.m_outputRate1 = 1800;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Household Plastic Factory 01"))
                             {
@@ -153,6 +168,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource2 = [CustomTransferReason.Reason.ProcessedVegetableOil, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.Plastics, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.Tupperware;
+                                extendedUniqueFactoryAI.m_outputRate1 = 1450;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Toy Factory 01"))
                             {
@@ -161,6 +178,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.ChemicalProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.Plastics, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.Toys;
+                                extendedUniqueFactoryAI.m_outputRate1 = 1350;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Printing Press 01"))
                             {
@@ -169,6 +188,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.ProcessedVegetableOil, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.Plastics, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.PrintedProducts;
+                                extendedUniqueFactoryAI.m_outputRate1 = 1750;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Soft Paper Factory 01"))
                             {
@@ -177,6 +198,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.ChemicalProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.Plastics, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.TissuePaper;
+                                extendedUniqueFactoryAI.m_outputRate1 = 2000;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Clothing Factory 01"))
                             {
@@ -184,6 +207,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource2 = [CustomTransferReason.Reason.Leather, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.Plastics, CustomTransferReason.Reason.Paper, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.Cloths;
+                                extendedUniqueFactoryAI.m_outputRate1 = 1600;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Petroleum Refinery 01"))
                             {
@@ -191,6 +216,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource2 = [CustomTransferReason.Reason.Petroleum, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.Plastics, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.PetroleumProducts;
+                                extendedUniqueFactoryAI.m_outputRate1 = 1700;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Car Factory 01"))
                             {
@@ -200,6 +227,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.ChemicalProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource5 = [CustomTransferReason.Reason.Glass, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.Cars;
+                                extendedUniqueFactoryAI.m_outputRate1 = 650;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Sneaker Factory 01"))
                             {
@@ -208,6 +237,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.Plastics, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.ChemicalProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.Footwear;
+                                extendedUniqueFactoryAI.m_outputRate1 = 2000;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Modular House Factory 01"))
                             {
@@ -216,6 +247,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.Paper, CustomTransferReason.Reason.Plastics, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.Glass, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.HouseParts;
+                                extendedUniqueFactoryAI.m_outputRate1 = 2000;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                             }
                             else if (__instance.name.Contains("Dry Dock 01"))
                             {
@@ -224,6 +257,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 extendedUniqueFactoryAI.m_inputResource3 = [CustomTransferReason.Reason.ChemicalProducts, CustomTransferReason.Reason.None, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_inputResource4 = [CustomTransferReason.Reason.Leather, CustomTransferReason.Reason.Cotton, CustomTransferReason.Reason.None];
                                 extendedUniqueFactoryAI.m_outputResource1 = CustomTransferReason.Reason.Ship;
+                                extendedUniqueFactoryAI.m_outputRate1 = 800;
+                                extendedUniqueFactoryAI.m_outputRate2 = 0;
                                 extendedUniqueFactoryAI.m_outputVehicleCount1 = 0;
                             }
                             else if (IsBioplasticsFactory(__instance.name))

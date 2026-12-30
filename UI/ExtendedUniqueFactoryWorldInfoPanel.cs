@@ -506,16 +506,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 m_MoveButton.isVisible = true;
             }
             m_generatedInfo.text = extendedUniqueFactoryAI.GetLocalizedStats(buildingId, ref building);
-            long inputs_expenses = 0;
-            // IndustryBuildingAI.GetResourcePrice(extendedUniqueFactoryAI.m_inputResource1[0])
-            inputs_expenses += building.m_health * extendedUniqueFactoryAI.m_inputRate1 * 16 / 100 * 1 / 10000;
-            inputs_expenses += building.m_health * extendedUniqueFactoryAI.m_inputRate2 * 16 / 100 * 1 / 10000;
-            inputs_expenses += building.m_health * extendedUniqueFactoryAI.m_inputRate3 * 16 / 100 * 1 / 10000;
-            inputs_expenses += building.m_health * extendedUniqueFactoryAI.m_inputRate4 * 16 / 100 * 1 / 10000;
-            inputs_expenses += building.m_health * extendedUniqueFactoryAI.m_inputRate5 * 16 / 100 * 1 / 10000;
-            inputs_expenses += building.m_health * extendedUniqueFactoryAI.m_inputRate6 * 16 / 100 * 1 / 10000;
-            inputs_expenses += building.m_health * extendedUniqueFactoryAI.m_inputRate7 * 16 / 100 * 1 / 10000;
-            inputs_expenses += building.m_health * extendedUniqueFactoryAI.m_inputRate8 * 16 / 100 * 1 / 10000;
+            long inputs_expenses = extendedUniqueFactoryAI.GetWeeklyInputCost(buildingId, ref building);
             m_expenses.text = inputs_expenses.ToString(Settings.moneyFormatNoCents, LocaleManager.cultureInfo);
 
             long outputs_income = 0;

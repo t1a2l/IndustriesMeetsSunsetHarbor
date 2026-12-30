@@ -660,7 +660,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
             {
                 int outputBufferSize9 = GetOutputBufferSize1(buildingID, ref data);
                 int m_customBuffer9 = (int)custom_buffers.Get((int)material);
-                amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer9, outputBufferSize9 - m_customBuffer9);
+                amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer9, Mathf.Max(0, outputBufferSize9 - m_customBuffer9));
                 m_customBuffer9 += amountDelta;
                 custom_buffers.Set((int)material, m_customBuffer9);
                 if (amountDelta < 0 && IsUniqueMaterialType(material))
@@ -687,7 +687,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
             {
                 int outputBufferSize10 = GetOutputBufferSize2(buildingID, ref data);
                 int m_customBuffer10 = (int)custom_buffers.Get((int)material);
-                amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer10, outputBufferSize10 - m_customBuffer10);
+                amountDelta = Mathf.Clamp(amountDelta, -m_customBuffer10, Mathf.Max(0, outputBufferSize10 - m_customBuffer10));
                 m_customBuffer10 += amountDelta;
                 custom_buffers.Set((int)material, m_customBuffer10);
             }
@@ -1237,7 +1237,8 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 if (m_outputResource1 != CustomTransferReason.Reason.None)
                 {
                     int OutputProductionRate = (outputRate1 * finalProductionRate + 99) / 100;
-                    CustomOutputBuffer1 = Mathf.Min(OutputBufferSize1, CustomOutputBuffer1 + OutputProductionRate);
+                    // an older city can have more than fits now, that stays until the trucks take it
+                    CustomOutputBuffer1 = Mathf.Max(CustomOutputBuffer1, Mathf.Min(OutputBufferSize1, CustomOutputBuffer1 + OutputProductionRate));
                     custom_buffers.Set((int)m_outputResource1, CustomOutputBuffer1);
                     DistrictParkManager.AddProductionAmount(b, m_outputResource1, OutputProductionRate);
                     if(IsUniqueMaterialType((TransferManager.TransferReason)m_outputResource1))
@@ -1253,7 +1254,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 if (m_outputResource2 != CustomTransferReason.Reason.None)
                 {
                     int OutputProductionRate = (outputRate2 * finalProductionRate + 99) / 100;
-                    CustomOutputBuffer2 = Mathf.Min(OutputBufferSize2, CustomOutputBuffer2 + OutputProductionRate);
+                    CustomOutputBuffer2 = Mathf.Max(CustomOutputBuffer2, Mathf.Min(OutputBufferSize2, CustomOutputBuffer2 + OutputProductionRate));
                     custom_buffers.Set((int)m_outputResource2, CustomOutputBuffer2);
                     DistrictParkManager.AddProductionAmount(b, m_outputResource2, OutputProductionRate);
                 }
@@ -1309,7 +1310,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                     {
                         if (m_outputVehicleCount1 == 0)
                         {
-                            if (CustomOutputBuffer1 == OutputBufferSize1)
+                            if (CustomOutputBuffer1 >= OutputBufferSize1)
                             {
                                 int num42 = (CustomOutputBuffer1 * TransferManagerUtils.GetResourcePrice(m_outputResource1) + 50) / 100;
                                 if ((instance.m_districts.m_buffer[district].m_cityPlanningPolicies & DistrictPolicies.CityPlanning.SustainableFishing) != 0)
@@ -1355,7 +1356,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                     {
                         if (m_outputVehicleCount2 == 0)
                         {
-                            if (CustomOutputBuffer2 == OutputBufferSize2)
+                            if (CustomOutputBuffer2 >= OutputBufferSize2)
                             {
                                 int num42 = (CustomOutputBuffer2 * TransferManagerUtils.GetResourcePrice(m_outputResource2) + 50) / 100;
                                 if ((instance.m_districts.m_buffer[district].m_cityPlanningPolicies & DistrictPolicies.CityPlanning.SustainableFishing) != 0)
@@ -1463,6 +1464,47 @@ namespace IndustriesMeetsSunsetHarbor.AI
         public void GetWeeklyOutput(ref Building data, out int mainOutput, out int subOutput)
         {
             SplitOutput(data.m_education3 * (m_outputRate1 + m_outputRate2) * 16 / 100, out mainOutput, out subOutput);
+        }
+
+        // what the inputs used in a week are worth at the current production rate
+        public long GetWeeklyInputCost(ushort buildingID, ref Building data)
+        {
+            var custom_buffers = CustomBuffersManager.ReadCustomBuffer(buildingID);
+            return GetWeeklyInputCost(m_inputResource1, m_inputRate1, data.m_health, custom_buffers)
+                + GetWeeklyInputCost(m_inputResource2, m_inputRate2, data.m_health, custom_buffers)
+                + GetWeeklyInputCost(m_inputResource3, m_inputRate3, data.m_health, custom_buffers)
+                + GetWeeklyInputCost(m_inputResource4, m_inputRate4, data.m_health, custom_buffers)
+                + GetWeeklyInputCost(m_inputResource5, m_inputRate5, data.m_health, custom_buffers)
+                + GetWeeklyInputCost(m_inputResource6, m_inputRate6, data.m_health, custom_buffers)
+                + GetWeeklyInputCost(m_inputResource7, m_inputRate7, data.m_health, custom_buffers)
+                + GetWeeklyInputCost(m_inputResource8, m_inputRate8, data.m_health, custom_buffers);
+        }
+
+        private static long GetWeeklyInputCost(CustomTransferReason.Reason[] transferReasons, int inputRate, int productionRate, CustomBuffersManager.CustomBuffer customBuffer)
+        {
+            // the first resource in stock is the one that is used now, see ConsumeInput
+            var used = CustomTransferReason.Reason.None;
+            foreach (var inputResource in transferReasons ?? [])
+            {
+                if (inputResource == CustomTransferReason.Reason.None)
+                {
+                    continue;
+                }
+                if (customBuffer.Get((int)inputResource) > 0)
+                {
+                    used = inputResource;
+                    break;
+                }
+                if (used == CustomTransferReason.Reason.None)
+                {
+                    used = inputResource;
+                }
+            }
+            if (used == CustomTransferReason.Reason.None)
+            {
+                return 0;
+            }
+            return (long)(productionRate * inputRate * 16 / 100) * TransferManagerUtils.GetResourcePrice(used) / 10000;
         }
 
         // how much the second line makes in a week at its current production rate
