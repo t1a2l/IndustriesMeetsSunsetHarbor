@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using ColossalFramework;
 using ColossalFramework.Plugins;
 using ICities;
 
@@ -9,6 +10,22 @@ namespace IndustriesMeetsSunsetHarbor.Utils
 {
     public static class ModUtils
     {
+        /// <summary>
+        /// True in a city and a scenario, false in the main menu and the editors.
+        /// </summary>
+        public static bool IsInCity
+        {
+            get
+            {
+                if (!Singleton<ToolManager>.exists)
+                {
+                    return false;
+                }
+                ToolController tools = Singleton<ToolManager>.instance.m_properties;
+                return tools != null && (tools.m_mode & ItemClass.Availability.Game) != 0;
+            }
+        }
+
         /// <summary>
         /// Returns the filepath of the current mod assembly.
         /// </summary>

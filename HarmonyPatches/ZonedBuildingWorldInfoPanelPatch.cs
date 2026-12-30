@@ -97,7 +97,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         private static void SetTooltip()
         {
             var products = ShopTypeManager.GetProducts((ShopTypeManager.ShopType)m_dropDown.selectedIndex);
-            m_dropDown.tooltip = "Orders these besides Goods: " + string.Join(", ", [.. products.Select(product => TransferManagerUtils.GetTransferReasonName((int)product))]);
+            m_dropDown.tooltip = "Orders these besides Goods: " + string.Join(", ", [.. products.Select(product => ResourceUtils.GetTransferReasonName((int)product))]);
         }
     }
 }

@@ -282,7 +282,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
                     continue;
                 }
                 uint sold = data.m_finalExport;
-                long income = (long)sold * TransferManagerUtils.GetResourcePrice(box.reason) / 10000;
+                long income = (long)sold * ResourceUtils.GetResourcePrice(box.reason) / 10000;
                 box.output.text = FormatResourceWithUnit(sold, reason);
                 box.income.text = income.ToString(Settings.moneyFormatNoCents, LocaleManager.cultureInfo);
                 if (box.reason >= CustomTransferReason.Reason.MealsDeliveryLow)

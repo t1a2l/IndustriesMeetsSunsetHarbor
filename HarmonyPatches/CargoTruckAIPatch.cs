@@ -1,5 +1,6 @@
 using ColossalFramework;
 using HarmonyLib;
+using IndustriesMeetsSunsetHarbor.Utils;
 using TransferManagerCore;
 using TransferManagerCore.CustomManager;
 using UnityEngine;
@@ -69,7 +70,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             }
             else
             {
-                int price = (amount * TransferManagerUtils.GetResourcePrice((CustomTransferReason.Reason)data.m_transferType) + 50) / 100;
+                int price = (amount * ResourceUtils.GetResourcePrice((CustomTransferReason.Reason)data.m_transferType) + 50) / 100;
                 cost = Mathf.RoundToInt(price * (Mod.ImportCost / 100f));
             }
             if (cost <= 0)

@@ -28,7 +28,7 @@ namespace IndustriesMeetsSunsetHarbor.Utils
         {
             if (reason >= CustomTransferReason.Reason.MealsDeliveryLow && reason != CustomTransferReason.Reason.None)
             {
-                return TransferManagerUtils.GetTransferReasonName((int)reason);
+                return ResourceUtils.GetTransferReasonName((int)reason);
             }
             // the game's own names are needed here: its texts know Crops as "Grain" and ForestProducts as "Logs"
             // gives "RedMeat" for AnimalProducts and "Jewelry" for LuxuryProducts
@@ -36,14 +36,14 @@ namespace IndustriesMeetsSunsetHarbor.Utils
         }
 
         /// <summary>
-        /// The game looks for its own resources by name, the added ones only have a text in Transfer Manager Extended.
+        /// The game looks for its own resources by name, the added ones only have a text in ResourceUtils.
         /// Empty when there is no text at all, so that no key of the game shows up.
         /// </summary>
         public static string GetResourceDescription(CustomTransferReason.Reason reason)
         {
             if (reason >= CustomTransferReason.Reason.MealsDeliveryLow)
             {
-                return reason == CustomTransferReason.Reason.None ? string.Empty : GetReadableName(TransferManagerUtils.GetTransferReasonDescription((int)reason));
+                return reason == CustomTransferReason.Reason.None ? string.Empty : GetReadableName(ResourceUtils.GetTransferReasonDescription((int)reason));
             }
             return Locale.Get("RESOURCEDESCRIPTION", ((TransferManager.TransferReason)reason).ToString());
         }

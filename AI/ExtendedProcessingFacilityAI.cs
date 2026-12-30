@@ -1312,7 +1312,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                         {
                             if (CustomOutputBuffer1 >= OutputBufferSize1)
                             {
-                                int num42 = (CustomOutputBuffer1 * TransferManagerUtils.GetResourcePrice(m_outputResource1) + 50) / 100;
+                                int num42 = (CustomOutputBuffer1 * ResourceUtils.GetResourcePrice(m_outputResource1) + 50) / 100;
                                 if ((instance.m_districts.m_buffer[district].m_cityPlanningPolicies & DistrictPolicies.CityPlanning.SustainableFishing) != 0)
                                 {
                                     num42 = (num42 * 105 + 99) / 100;
@@ -1358,7 +1358,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
                         {
                             if (CustomOutputBuffer2 >= OutputBufferSize2)
                             {
-                                int num42 = (CustomOutputBuffer2 * TransferManagerUtils.GetResourcePrice(m_outputResource2) + 50) / 100;
+                                int num42 = (CustomOutputBuffer2 * ResourceUtils.GetResourcePrice(m_outputResource2) + 50) / 100;
                                 if ((instance.m_districts.m_buffer[district].m_cityPlanningPolicies & DistrictPolicies.CityPlanning.SustainableFishing) != 0)
                                 {
                                     num42 = (num42 * 105 + 99) / 100;
@@ -1504,7 +1504,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
             {
                 return 0;
             }
-            return (long)(productionRate * inputRate * 16 / 100) * TransferManagerUtils.GetResourcePrice(used) / 10000;
+            return (long)(productionRate * inputRate * 16 / 100) * ResourceUtils.GetResourcePrice(used) / 10000;
         }
 
         // how much the second line makes in a week at its current production rate

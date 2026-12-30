@@ -307,14 +307,14 @@ namespace IndustriesMeetsSunsetHarbor.UI
             }
             m_generatedInfo.text = restaurantAI.GetLocalizedStats(buildingId, ref building);
             long inputs_expenses = 0;
-            inputs_expenses += TransferManagerUtils.GetResourcePrice(restaurantAI.m_inputResource1) / 10000;
-            inputs_expenses += TransferManagerUtils.GetResourcePrice(restaurantAI.m_inputResource2) / 10000;
-            inputs_expenses += TransferManagerUtils.GetResourcePrice(restaurantAI.m_inputResource3) / 10000;
-            inputs_expenses += TransferManagerUtils.GetResourcePrice(restaurantAI.m_inputResource4) / 10000;
-            inputs_expenses += TransferManagerUtils.GetResourcePrice(restaurantAI.m_inputResource5) / 10000;
-            inputs_expenses += TransferManagerUtils.GetResourcePrice(restaurantAI.m_inputResource6) / 10000;
-            inputs_expenses += TransferManagerUtils.GetResourcePrice(restaurantAI.m_inputResource7) / 10000;
-            inputs_expenses += TransferManagerUtils.GetResourcePrice(restaurantAI.m_inputResource8) / 10000;
+            inputs_expenses += ResourceUtils.GetResourcePrice(restaurantAI.m_inputResource1) / 10000;
+            inputs_expenses += ResourceUtils.GetResourcePrice(restaurantAI.m_inputResource2) / 10000;
+            inputs_expenses += ResourceUtils.GetResourcePrice(restaurantAI.m_inputResource3) / 10000;
+            inputs_expenses += ResourceUtils.GetResourcePrice(restaurantAI.m_inputResource4) / 10000;
+            inputs_expenses += ResourceUtils.GetResourcePrice(restaurantAI.m_inputResource5) / 10000;
+            inputs_expenses += ResourceUtils.GetResourcePrice(restaurantAI.m_inputResource6) / 10000;
+            inputs_expenses += ResourceUtils.GetResourcePrice(restaurantAI.m_inputResource7) / 10000;
+            inputs_expenses += ResourceUtils.GetResourcePrice(restaurantAI.m_inputResource8) / 10000;
             m_expenses.text = inputs_expenses.ToString(Settings.moneyFormatNoCents, LocaleManager.cultureInfo);
             m_expenses.tooltip = "Restaurant Expenses per week";
             m_materialCost.text = "EXPENSES";

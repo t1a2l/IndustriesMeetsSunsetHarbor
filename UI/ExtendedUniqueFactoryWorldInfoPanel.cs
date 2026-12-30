@@ -511,8 +511,8 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
             long outputs_income = 0;
             extendedUniqueFactoryAI.GetWeeklyOutput(ref building, out int mainOutput, out int subOutput);
-            outputs_income += (long)mainOutput * TransferManagerUtils.GetResourcePrice(extendedUniqueFactoryAI.m_outputResource1) / 10000;
-            outputs_income += (long)subOutput * TransferManagerUtils.GetResourcePrice(extendedUniqueFactoryAI.m_outputResource2) / 10000;
+            outputs_income += (long)mainOutput * ResourceUtils.GetResourcePrice(extendedUniqueFactoryAI.m_outputResource1) / 10000;
+            outputs_income += (long)subOutput * ResourceUtils.GetResourcePrice(extendedUniqueFactoryAI.m_outputResource2) / 10000;
             m_income.text = outputs_income.ToString(Settings.moneyFormatNoCents, LocaleManager.cultureInfo);
 
             if (Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building].m_productionRate > 0)

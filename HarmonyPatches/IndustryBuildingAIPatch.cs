@@ -50,7 +50,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 // paid by that patch, with the import cost
                 return false;
             }
-            int num = (amount * TransferManagerUtils.GetResourcePrice(reason, info.m_class.m_service) + 50) / 100;
+            int num = (amount * ResourceUtils.GetResourcePrice(reason, info.m_class.m_service) + 50) / 100;
             if (material == TransferManager.TransferReason.Fish && ((cityPlanningPolicies & DistrictPolicies.CityPlanning.SustainableFishing) != DistrictPolicies.CityPlanning.None || (cityPlanningPolicies2 & DistrictPolicies.CityPlanning.SustainableFishing) != DistrictPolicies.CityPlanning.None))
             {
                 num = (num * 105 + 99) / 100;
