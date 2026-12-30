@@ -573,7 +573,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_resourceDescription.text = GenerateResourceDescription(transferReason, isForWarehousePanel: true);
             m_resourceSprite.atlas = GetResourceAtlas(actualTransferReason);
             m_resourceSprite.spriteName = AtlasUtils.GetSpriteName((CustomTransferReason.Reason)actualTransferReason);
-            string text = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), IndustryWorldInfoPanel.FormatResource((uint)num), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)warehouseAI.m_storageCapacity, actualTransferReason));
+            string text = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), ResourceUnits.FormatAmount((CustomTransferReason.Reason)actualTransferReason, num), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)warehouseAI.m_storageCapacity, actualTransferReason));
             m_buffer.tooltip = text;
             m_capacityLabel.text = text;
             m_Info.text = buildingAI.GetLocalizedStats(building, ref instance.m_buildings.m_buffer[building]);

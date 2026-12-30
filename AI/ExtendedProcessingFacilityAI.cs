@@ -1681,11 +1681,25 @@ namespace IndustriesMeetsSunsetHarbor.AI
             }
         }
 
+        // factories that only make cars or animals show how many of them they make
+        private string FormatProductionRate(object weeklyOutput)
+        {
+            if (weeklyOutput is int amount && !HasSecondLine && (m_outputResource1 == CustomTransferReason.Reason.None || m_outputResource2 == CustomTransferReason.Reason.None))
+            {
+                string counted = ResourceUnits.FormatCounted(m_outputResource1 != CustomTransferReason.Reason.None ? m_outputResource1 : m_outputResource2, amount);
+                if (!string.IsNullOrEmpty(counted))
+                {
+                    return LocaleFormatter.FormatGeneric("UPDATEAIINFO_INDUSTRY_PRODUCTION_RATE", [counted]);
+                }
+            }
+            return LocaleFormatter.FormatGeneric("AIINFO_INDUSTRY_PRODUCTION_RATE", [weeklyOutput]);
+        }
+
         public override string GetLocalizedTooltip()
         {
             string text_water = LocaleFormatter.FormatGeneric("AIINFO_WATER_CONSUMPTION", [GetWaterConsumption() * 16]) + Environment.NewLine + LocaleFormatter.FormatGeneric("AIINFO_ELECTRICITY_CONSUMPTION", [GetElectricityConsumption() * 16]);
             SplitOutput(m_outputRate1 + m_outputRate2, out int mainOutput, out int subOutput);
-            string text_prod = LocaleFormatter.FormatGeneric("AIINFO_INDUSTRY_PRODUCTION_RATE", [(mainOutput > 0 ? mainOutput : subOutput) * 16]);
+            string text_prod = FormatProductionRate((mainOutput > 0 ? mainOutput : subOutput) * 16);
             if (m_sharedVehicleCount != 0)
             {
                 text_prod = text_prod + Environment.NewLine + LocaleFormatter.FormatGeneric("AIINFO_INDUSTRY_VEHICLE_COUNT", [m_sharedVehicleCount]);
@@ -1730,7 +1744,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
             {
                 weeklyOutput = (weeklyOutput is int total ? total.ToString("N0", LocaleManager.cultureInfo) : weeklyOutput) + " + " + GetWeeklySecondLineOutput(ref data).ToString("N0", LocaleManager.cultureInfo);
             }
-            string text = LocaleFormatter.FormatGeneric("AIINFO_INDUSTRY_PRODUCTION_RATE", [weeklyOutput]);
+            string text = FormatProductionRate(weeklyOutput);
             if (m_sharedVehicleCount != 0)
             {
                 return text + Environment.NewLine + LocaleFormatter.FormatGeneric("AIINFO_INDUSTRY_VEHICLES", [CountSharedVehicles(buildingID, ref data), GetSharedVehicleCount()]);

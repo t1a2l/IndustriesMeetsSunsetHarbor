@@ -1044,7 +1044,7 @@ namespace IndustriesMeetsSunsetHarbor.UI
             box.sprite.atlas = GetResourceAtlas(reason);
             box.sprite.spriteName = AtlasUtils.GetSpriteName(reason);
             box.buffer.progressColor = Managers.ResourceColors.Get((TransferManager.TransferReason)reason);
-            box.panel.tooltip = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), IndustryWorldInfoPanel.FormatResource((uint)amount), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)capacity, (TransferManager.TransferReason)reason));
+            box.panel.tooltip = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), ResourceUnits.FormatAmount(reason, amount), IndustryWorldInfoPanel.FormatResourceWithUnit((uint)capacity, (TransferManager.TransferReason)reason));
         }
 
         /// <summary>One resource in the production row: the bar that shows how full the storage is, with the icon and the name on it.</summary>

@@ -468,9 +468,9 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 UIProgressBar uIProgressBar = m_outputs.items[i].Find<UIProgressBar>("ProductBuffer");
                 UIPanel productStorage = m_outputs.items[i].Find<UIPanel>("ProductStorage");
                 uIProgressBar.value = GetBufferProgress(ref m_outputItems, i, out var amount, out var capacity);
-                var FormatResource = IndustryWorldInfoPanel.FormatResource((uint)amount);
                 string text;
                 var outputResource = GetOutputResource(ref m_outputItems, i);
+                var FormatResource = ResourceUnits.FormatAmount(outputResource, amount);
                 var formatResourceWithUnit = IndustryWorldInfoPanel.FormatResourceWithUnit((uint)capacity, (TransferManager.TransferReason)outputResource);
                 uIProgressBar.progressColor = Managers.ResourceColors.Get((TransferManager.TransferReason)outputResource);
                 text = StringUtils.SafeFormat(Locale.Get("INDUSTRYPANEL_BUFFERTOOLTIP"), FormatResource, formatResourceWithUnit);

@@ -89,6 +89,8 @@ namespace IndustriesMeetsSunsetHarbor
             inGame = true;
             DependencyChecker.Check();
             ApplyImportSpecialProducts();
+            CarTruckManager.Init();
+            ResourceUnits.Register();
             FarmAppearanceManager.SetProducts();
             if (ColossalFramework.Singleton<TransferManager>.instance.m_properties != null)
             {
@@ -114,6 +116,8 @@ namespace IndustriesMeetsSunsetHarbor
             base.OnLevelUnloading();
             if (!inGame) return;
             inGame = false;
+            ResourceUnits.Unregister();
+            CarTruckManager.Deinit();
             AquacultureFarmManager.Deinit();
             AquacultureExtractorManager.Deinit();
             ResourceMarketManager.Deinit();
