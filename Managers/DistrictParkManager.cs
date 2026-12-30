@@ -55,9 +55,10 @@ namespace IndustriesMeetsSunsetHarbor.Managers
 
         public static void AddProductionAmount(byte parkID, CustomTransferReason.Reason material, int amount)
         {
+            // the game adds every material to the total that the level of the area needs, but keeps the weekly amounts of its own ones only
+            Singleton<DistrictManager>.instance.m_parks.m_buffer[parkID].AddProductionAmount((TransferManager.TransferReason)material, amount);
             if (material < CustomTransferReason.Reason.MealsDeliveryLow)
             {
-                Singleton<DistrictManager>.instance.m_parks.m_buffer[parkID].AddProductionAmount((TransferManager.TransferReason)material, amount);
                 return;
             }
 
