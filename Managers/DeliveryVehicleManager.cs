@@ -78,7 +78,7 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             }
             RemoveDestroyed(m_copies);
             RemoveDestroyed(m_people);
-            foreach (var name in DefaultVehicles.Concat(MarkedVehicles).Distinct())
+            foreach (var name in DefaultVehicles.Concat(RestaurantBuildingManager.DeliveryVehicles).Concat(MarkedVehicles).Distinct())
             {
                 Create(m_copies, name, CreateVehicle);
             }
@@ -168,6 +168,10 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             var vehicles = GetLoaded().Where(IsDeliveryAsset).ToList();
             if (vehicles.Count == 0)
             {
+                vehicles = GetListed().ToList();
+            }
+            if (vehicles.Count == 0)
+            {
                 vehicles = DefaultVehicles.Select(GetDeliveryVehicle).Where(info => info != null).ToList();
             }
             return vehicles.Count == 0 ? null : vehicles[randomizer.Int32((uint)vehicles.Count)];
@@ -176,6 +180,12 @@ namespace IndustriesMeetsSunsetHarbor.Managers
         public static bool HasDeliveryAssets()
         {
             return GetLoaded().Any(IsDeliveryAsset);
+        }
+
+        // from the file with the restaurants
+        public static IEnumerable<VehicleInfo> GetListed()
+        {
+            return RestaurantBuildingManager.DeliveryVehicles.Select(GetDeliveryVehicle).Where(info => info != null);
         }
 
         // Everything that the player can choose
@@ -236,7 +246,7 @@ namespace IndustriesMeetsSunsetHarbor.Managers
             return PrefabCollection<T>.LoadedExists(name) ? PrefabCollection<T>.FindLoaded(name) : null;
         }
 
-        private static bool IsCity()
+        public static bool IsCity()
         {
             return Singleton<SimulationManager>.instance.m_metaData?.m_updateMode is SimulationManager.UpdateMode.LoadGame
                 or SimulationManager.UpdateMode.NewGameFromMap or SimulationManager.UpdateMode.NewGameFromScenario;

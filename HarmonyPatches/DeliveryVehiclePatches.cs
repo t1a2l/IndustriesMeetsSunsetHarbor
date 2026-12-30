@@ -25,14 +25,35 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             {
                 return true;
             }
-            LogHelper.Error("LoadingManager.EssentialScenesLoaded not found, there are no delivery vehicles for restaurants");
+            LogHelper.Error("LoadingManager.EssentialScenesLoaded not found, there are no restaurants from the list and no delivery vehicles for restaurants");
             return false;
         }
 
         public static MethodBase TargetMethod() => FindTarget();
 
-        public static void Prefix()
+        // how far the method is, 0 is the start
+        private static bool IsFinished(object method)
         {
+            var step = AccessTools.Field(method.GetType(), "$PC") ?? AccessTools.Field(method.GetType(), "<>1__state");
+            return step != null && (int)step.GetValue(method) != 0;
+        }
+
+        public static void Prefix(object __instance)
+        {
+            // the game comes here twice, and after the first time the simulation is already loading the city
+            if (!DeliveryVehicleManager.IsCity() || IsFinished(__instance))
+            {
+                return;
+            }
+            try
+            {
+                // also reads which delivery vehicles are needed
+                RestaurantBuildingManager.CreateRestaurants();
+            }
+            catch (Exception e)
+            {
+                LogHelper.Error("could not make the restaurants", e);
+            }
             try
             {
                 DeliveryVehicleManager.CreateCopies();

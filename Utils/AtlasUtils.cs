@@ -103,6 +103,11 @@ namespace IndustriesMeetsSunsetHarbor.Utils
                     TextureUtils.AddSpriteToAtlas(new Rect(32 * i + 2, 2, 30, 30), MealsSpriteNames[i], "MealsAtlas");
                 }
             }
+            if (TextureUtils.GetAtlas("RestaurantThumbnailAtlas") == null)
+            {
+                TextureUtils.InitialiseAtlas("RestaurantThumbnailAtlas");
+                TextureUtils.AddSpriteToAtlas(new Rect(0, 0, 109, 100), "ItalianRestaurant", "RestaurantThumbnailAtlas");
+            }
             if (TextureUtils.GetAtlas("IndustriesMeetsSunsetHarborAtlas") == null)
             {
                 TextureUtils.InitialiseAtlas("IndustriesMeetsSunsetHarborAtlas");

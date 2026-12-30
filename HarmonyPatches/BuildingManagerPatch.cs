@@ -35,7 +35,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         {
             var data = BuildingManager.instance.m_buildings.m_buffer[building];
             // if building is an extractor just remove from building list tied to farm
-            if (building != 0 && data.Info.GetAI() is AquacultureExtractorAI)
+            if (building != 0 && data.Info?.GetAI() is AquacultureExtractorAI)
             {
                 var aquacultureFarmId = AquacultureFarmManager.GetAquacultureFarm(building);
                 if (AquacultureFarmManager.AquacultureFarms.ContainsKey(aquacultureFarmId))
@@ -48,7 +48,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 }
             }
             // if building is a farm remove all extractors from it and try to find them a new farm, then remove the current farm
-            if (building != 0 && data.Info.GetAI() is AquacultureFarmAI)
+            if (building != 0 && data.Info?.GetAI() is AquacultureFarmAI)
             {
                 if (AquacultureFarmManager.AquacultureFarms.ContainsKey(building))
                 {

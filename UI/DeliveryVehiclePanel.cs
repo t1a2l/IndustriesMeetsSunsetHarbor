@@ -216,7 +216,8 @@ namespace IndustriesMeetsSunsetHarbor.UI
         private void UpdateSummary()
         {
             m_summary.text = m_selected.Count == 0
-                ? "Nothing ticked: this restaurant uses " + (DeliveryVehicleManager.HasDeliveryAssets() ? "the delivery vehicles of your asset packs." : "normal scooters, cars and vans.")
+                ? "Nothing ticked: this restaurant uses " + (DeliveryVehicleManager.HasDeliveryAssets() ? "the delivery vehicles of your asset packs."
+                    : DeliveryVehicleManager.GetListed().Any() ? "the delivery vehicles of your restaurant file." : "normal scooters, cars and vans.")
                 : "Each delivery uses one of the " + m_selected.Count + " ticked vehicles, by chance. New ones start after you save and load the city.";
             if (m_selected.Count == 1)
             {
