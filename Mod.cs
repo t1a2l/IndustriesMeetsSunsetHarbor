@@ -95,6 +95,7 @@ namespace IndustriesMeetsSunsetHarbor
                 ResourceColors.AddToGame(ref ColossalFramework.Singleton<TransferManager>.instance.m_properties.m_resourceColors);
             }
             FarmAppearanceManager.KeepGrainInOldWarehouses();
+            ColossalFramework.Singleton<SimulationManager>.instance.AddAction(BuildingPartManager.MakeAllSelectable);
             var realTime = ModUtils.GetEnabledAssembly("RealTime");
             if(realTime != null)
             {
