@@ -66,6 +66,7 @@ namespace IndustriesMeetsSunsetHarbor
                 RestaurantManager.Init();
                 FarmingParkDataManager.Init();
                 ShopTypeManager.Init();
+                RestaurantVehicleManager.Init();
                 HatcheryManager.Init();
             }
             catch (Exception e)
@@ -78,6 +79,7 @@ namespace IndustriesMeetsSunsetHarbor
                 RestaurantManager.Deinit();
                 FarmingParkDataManager.Deinit();
                 ShopTypeManager.Deinit();
+                RestaurantVehicleManager.Deinit();
                 HatcheryManager.Deinit();
             }
         }
@@ -127,6 +129,7 @@ namespace IndustriesMeetsSunsetHarbor
             RestaurantManager.Deinit();
             FarmingParkDataManager.Deinit();
             ShopTypeManager.Deinit();
+            RestaurantVehicleManager.Deinit();
             HatcheryManager.Deinit();
             LogHelper.Information("Unloading done!" + Environment.NewLine);
         }

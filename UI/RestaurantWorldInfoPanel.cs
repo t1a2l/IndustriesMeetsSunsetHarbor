@@ -53,6 +53,10 @@ namespace IndustriesMeetsSunsetHarbor.UI
 
         private UILabel m_productionBarLabel;
 
+        private UIButton m_deliveryVehiclesButton;
+
+        private DeliveryVehiclePanel m_deliveryVehiclePanel;
+
         private List<string> items;
 
         private readonly List<Dish> m_dishes = [];
@@ -154,11 +158,13 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_productionValue = (UILabel)UILabelUtils.FindByLocaleID(m_mainPanel, "UFPANEL_PRODUCTIONVALUE", typeof(UILabel));
             m_productionBarLabel = (UILabel)UILabelUtils.FindByLocaleID(m_mainPanel, "UNIQUEFACTORYPANEL_RATE", typeof(UILabel));
             items = [];
+            SetupDeliveryVehicles();
         }
 
         protected override void OnSetTarget()
         {
             base.OnSetTarget();
+            m_deliveryVehiclePanel.Hide();
             RestaurantAI restaurantAI = Singleton<BuildingManager>.instance.m_buildings.m_buffer[m_InstanceID.Building].Info.m_buildingAI as RestaurantAI;
             items.Clear();
             m_inputResourceCount = GetInputResourceCount(ref items, restaurantAI);
@@ -281,6 +287,10 @@ namespace IndustriesMeetsSunsetHarbor.UI
                 m_status.parent.width = m_mainPanel.width - 19f;
             }
             PlaceDishes();
+            if (m_deliveryVehiclePanel.isVisible)
+            {
+                PlaceDeliveryVehiclePanel();
+            }
             for (int i = 0; i < m_inputResourceCount; i++)
             {
                 UIProgressBar uIProgressBar = m_inputs.items[i].Find<UIProgressBar>("ResourceBuffer");
@@ -325,6 +335,45 @@ namespace IndustriesMeetsSunsetHarbor.UI
             m_productionValue.text = "EARNINGS";
             m_productionValue.tooltip = "Restaurant Earnings per week";
             m_productionBarLabel.text = "Dishes:";
+        }
+
+        private void SetupDeliveryVehicles()
+        {
+            // in the bar above the dishes
+            var bar = m_productionBarLabel.parent;
+            m_deliveryVehiclesButton = bar.AddUIComponent<UIButton>();
+            m_deliveryVehiclesButton.name = "DeliveryVehicles";
+            m_deliveryVehiclesButton.atlas = UITextures.InGameAtlas;
+            m_deliveryVehiclesButton.normalBgSprite = "ButtonMenu";
+            m_deliveryVehiclesButton.hoveredBgSprite = "ButtonMenuHovered";
+            m_deliveryVehiclesButton.pressedBgSprite = "ButtonMenuPressed";
+            m_deliveryVehiclesButton.size = new Vector2(150f, 26f);
+            m_deliveryVehiclesButton.relativePosition = new Vector3(bar.width - m_deliveryVehiclesButton.width - 8f, 8f);
+            m_deliveryVehiclesButton.anchor = UIAnchorStyle.Top | UIAnchorStyle.Right;
+            m_deliveryVehiclesButton.textScale = 0.8f;
+            m_deliveryVehiclesButton.text = "Delivery vehicles";
+            m_deliveryVehiclesButton.tooltip = "Choose the vehicles that bring the meals of this restaurant to people";
+
+            // on the main panel, so it moves and closes together with it
+            m_deliveryVehiclePanel = m_mainPanel.AddUIComponent<DeliveryVehiclePanel>();
+            m_deliveryVehiclesButton.eventClick += (_, _) =>
+            {
+                if (m_deliveryVehiclePanel.isVisible)
+                {
+                    m_deliveryVehiclePanel.Hide();
+                    return;
+                }
+                m_deliveryVehiclePanel.Show(m_InstanceID.Building);
+                PlaceDeliveryVehiclePanel();
+            };
+        }
+
+        // to the right of the restaurant, or to the left when there is no room
+        private void PlaceDeliveryVehiclePanel()
+        {
+            var screen = m_mainPanel.GetUIView().GetScreenResolution();
+            bool fits = m_mainPanel.absolutePosition.x + m_mainPanel.width + m_deliveryVehiclePanel.width + 5f <= screen.x;
+            m_deliveryVehiclePanel.relativePosition = new Vector3(fits ? m_mainPanel.width + 5f : -m_deliveryVehiclePanel.width - 5f, 0f);
         }
 
         private void SetupDishes()

@@ -1,5 +1,6 @@
 using System;
 using ICities;
+using IndustriesMeetsSunsetHarbor.Managers;
 using IndustriesMeetsSunsetHarbor.Utils;
 
 namespace IndustriesMeetsSunsetHarbor.Serializer
@@ -105,6 +106,15 @@ namespace IndustriesMeetsSunsetHarbor.Serializer
                                     break;
                                 }
 
+                                CheckStartTuple("RestaurantVehicleSerializer", SaveGameFileVersion, Data, ref Index);
+                                RestaurantVehicleSerializer.LoadData(SaveGameFileVersion, Data, ref Index);
+                                CheckEndTuple("RestaurantVehicleSerializer", SaveGameFileVersion, Data, ref Index);
+
+                                if (Index == Data.Length)
+                                {
+                                    break;
+                                }
+
                                 CheckStartTuple("HatcherySerializer", SaveGameFileVersion, Data, ref Index);
                                 HatcherySerializer.LoadData(SaveGameFileVersion, Data, ref Index);
                                 CheckEndTuple("HatcherySerializer", SaveGameFileVersion, Data, ref Index);
@@ -138,6 +148,16 @@ namespace IndustriesMeetsSunsetHarbor.Serializer
                 sErrorMessage += "\r\n";
                 sErrorMessage += ex.Message;
                 LogHelper.Error(sErrorMessage);
+            }
+
+            try
+            {
+                RestaurantVehicleManager.CityLoaded();
+                DeliveryVehicleManager.RemoveLostDeliveries();
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Error("could not check the delivery vehicles of the city", ex);
             }
         }
 
@@ -185,6 +205,11 @@ namespace IndustriesMeetsSunsetHarbor.Serializer
                     // ShopType settings
                     StorageData.WriteUInt32(uiTUPLE_START, Data);
                     ShopTypeSerializer.SaveData(Data);
+                    StorageData.WriteUInt32(uiTUPLE_END, Data);
+
+                    // RestaurantVehicle settings
+                    StorageData.WriteUInt32(uiTUPLE_START, Data);
+                    RestaurantVehicleSerializer.SaveData(Data);
                     StorageData.WriteUInt32(uiTUPLE_END, Data);
 
                     // Hatchery settings

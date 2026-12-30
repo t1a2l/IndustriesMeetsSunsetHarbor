@@ -106,6 +106,7 @@ namespace IndustriesMeetsSunsetHarbor.AI
         [CustomizableProperty("Allow Delivery")]
         public bool allow_delivery = true;
 
+        // not used anymore, but the saved restaurant assets have it. See RestaurantVehicleManager.
         public VehicleInfo delivery_vehicle;
 
         [CustomizableProperty("Input Resource 1")]
@@ -467,10 +468,11 @@ namespace IndustriesMeetsSunsetHarbor.AI
                 // get a list of indexes where vehicle id is 0 and a meal was cooked and building and citizen exist
                 var DeliveriesWithNoVehicleIndexList = Enumerable.Range(0, DeliveriesList.Count).Where(i => DeliveriesList[i].deliveryVehicleId == 0 && DeliveriesList[i].mealCooked == true && DeliveriesList[i].buildingId != 0 && DeliveriesList[i].citizenId != 0).ToList();
                 // only send a vehicle when there is a cooked meal for it to take
-                if (delivery_vehicle != null && DeliveriesWithNoVehicleIndexList.Count > 0 && !CheckIfDeliveryOrderInProgress(buildingID) && count < m_DeliveryVehicleCount)
+                var vehicleInfo = DeliveriesWithNoVehicleIndexList.Count > 0 && count < m_DeliveryVehicleCount ? RestaurantVehicleManager.Choose(buildingID, ref Singleton<SimulationManager>.instance.m_randomizer) : null;
+                if (vehicleInfo != null && !CheckIfDeliveryOrderInProgress(buildingID, vehicleInfo))
                 {
                     Array16<Vehicle> vehicles = Singleton<VehicleManager>.instance.m_vehicles;
-                    if (Singleton<VehicleManager>.instance.CreateVehicle(out var vehicle, ref Singleton<SimulationManager>.instance.m_randomizer, delivery_vehicle, data.m_position, material, transferToSource: false, transferToTarget: true))
+                    if (Singleton<VehicleManager>.instance.CreateVehicle(out var vehicle, ref Singleton<SimulationManager>.instance.m_randomizer, vehicleInfo, data.m_position, material, transferToSource: false, transferToTarget: true))
                     {
                         var first_delivery = false;
                         RestaurantManager.RestaurantDeliveryData deliveryData = new()
@@ -497,8 +499,8 @@ namespace IndustriesMeetsSunsetHarbor.AI
                         if (first_delivery)
                         {
                             // go to first delivery
-                            delivery_vehicle.m_vehicleAI.SetSource(vehicle, ref vehicles.m_buffer[vehicle], buildingID);
-                            delivery_vehicle.m_vehicleAI.SetTarget(vehicle, ref vehicles.m_buffer[vehicle], deliveryData.buildingId);
+                            vehicleInfo.m_vehicleAI.SetSource(vehicle, ref vehicles.m_buffer[vehicle], buildingID);
+                            vehicleInfo.m_vehicleAI.SetTarget(vehicle, ref vehicles.m_buffer[vehicle], deliveryData.buildingId);
                         }
                     }
                 }
@@ -808,14 +810,6 @@ namespace IndustriesMeetsSunsetHarbor.AI
                     {
                         Singleton<TransferManager>.instance.AddIncomingOffer(material, offer9);
                     }
-                    if(delivery_vehicle == null)
-                    {
-                        CreateDeliveryOrder();
-                    }
-                    else if (!CheckIfDeliveryOrderInProgress(buildingID) && material != TransferManager.TransferReason.None)
-                    {
-                        CreateDeliveryOrder();
-                    }
                 }
             }
             if (m_outputResource2 != CustomTransferReason.Reason.None)
@@ -1084,25 +1078,16 @@ namespace IndustriesMeetsSunsetHarbor.AI
             };
         }
 
-        private bool CheckIfDeliveryOrderInProgress(ushort buildingID)
+        private bool CheckIfDeliveryOrderInProgress(ushort buildingID, VehicleInfo vehicleInfo)
         {
             var DeliveriesList = RestaurantManager.GetRestaurantDeliveriesList(buildingID);
             var orders_with_no_vehicle = DeliveriesList.FindAll(item => item.deliveryVehicleId == 0 && item.mealCooked == true);
-            RestaurantDeliveryVehicleAI restaurantDeliveryVehicleAI = delivery_vehicle.m_vehicleAI as RestaurantDeliveryVehicleAI;
+            RestaurantDeliveryVehicleAI restaurantDeliveryVehicleAI = vehicleInfo.m_vehicleAI as RestaurantDeliveryVehicleAI;
             if (orders_with_no_vehicle.Count < restaurantDeliveryVehicleAI.m_deliveryCapacity)
             {
                 return true;
             }
             return false;
-        }
-
-        private void CreateDeliveryOrder()
-        {
-            var vehicleInfo = Singleton<VehicleManager>.instance.GetRandomVehicleInfo(ref Singleton<SimulationManager>.instance.m_randomizer, RestaurantInfo.Service, ItemClass.SubService.None, ItemClass.Level.Level3);
-            if (vehicleInfo != null && vehicleInfo.m_vehicleAI is RestaurantDeliveryVehicleAI)
-            {
-                delivery_vehicle = vehicleInfo;
-            }
         }
 
         private int ChooseMealType()

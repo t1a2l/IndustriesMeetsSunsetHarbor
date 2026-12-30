@@ -1,3 +1,4 @@
+using IndustriesMeetsSunsetHarbor.Managers;
 using IndustriesMeetsSunsetHarbor.Utils;
 using System;
 using System.IO;
@@ -61,6 +62,16 @@ namespace IndustriesMeetsSunsetHarbor.Serializer {
             get => Mod.GoodsImportFee;
 
             set => Mod.GoodsImportFee = Math.Max(0f, Math.Min(Mod.MaxGoodsImportFee, value));
+        }
+
+        // changed in the panel of a restaurant
+        [XmlArray("DeliveryVehicles")]
+        [XmlArrayItem("Vehicle")]
+        public string[] DeliveryVehicles
+        {
+            get => DeliveryVehicleManager.MarkedVehicles;
+
+            set => DeliveryVehicleManager.MarkedVehicles = value;
         }
 
         /// <summary>

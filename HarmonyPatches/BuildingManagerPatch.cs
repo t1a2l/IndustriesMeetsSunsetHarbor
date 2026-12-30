@@ -80,6 +80,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
 
             ResourceMarketManager.MarketBuffers.Remove(building);
             ShopTypeManager.Remove(building);
+            RestaurantVehicleManager.Remove(building);
             HatcheryManager.Remove(building);
         }
     }
