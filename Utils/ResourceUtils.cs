@@ -85,13 +85,13 @@ namespace IndustriesMeetsSunsetHarbor.Utils
             string s = transferInt switch
             {
                 153 => "Anchovy is gathered by Anchovy fish harbor.",
-                154 => "Salmon is gathered by Salmon fish harbor.",
+                154 => "Salmon is gathered by Salmon fish harbor or raised in a Fish Hatchery.",
                 155 => "Shellfish is gathered by Shellfish fish harbor.",
-                156 => "Tuna is gathered by Tuna fish harbor.",
+                156 => "Tuna is gathered by Tuna fish harbor or raised in a Fish Hatchery.",
                 157 => "Algae is gathered by Algae fish farm.",
                 158 => "Seaweed is gathered by Seaweed fish farm.",
                 159 => "Mussels is gathered by Mussel fish farm.",
-                160 => "Trout is gathered by Trout fish farm.",
+                160 => "Trout is gathered by Trout fish farm or raised in a Fish Hatchery.",
                 161 => "Milk is produced by Milking Parlours.",
                 162 => "RawHides are produced by Slaughterhouses to create Leather.",
                 163 => "Pork is produced by Slaughterhouses.",

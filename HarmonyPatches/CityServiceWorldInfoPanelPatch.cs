@@ -1,3 +1,4 @@
+using System;
 using ColossalFramework.Globalization;
 using ColossalFramework.UI;
 using HarmonyLib;
@@ -13,9 +14,15 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
     [HarmonyPatch(typeof(CityServiceWorldInfoPanel))]
     public static class CityServiceWorldInfoPanelPatch
     {
+        // the event is also sent when the panel itself selects the fish of the hatchery
+        private static bool m_isUpdating;
+
+        // the game's own text for the dropdown, hatcheries show another one
+        private static string m_variationText;
+
         [HarmonyPatch(typeof(CityServiceWorldInfoPanel), "OnSetTarget")]
         [HarmonyPostfix]
-        public static void PostSetTarget(CityServiceWorldInfoPanel __instance, ref InstanceID ___m_InstanceID, ref UIProgressBar ___m_inputBuffer, ref UILabel ___m_inputLabel, ref UISprite ___m_inputSprite, ref UIProgressBar ___m_outputBuffer, ref UILabel ___m_outputLabel, ref UISprite ___m_arrow1, ref UISprite ___m_arrow2, ref UISprite ___m_arrow3, ref UISprite ___m_outputSprite, ref UIButton ___m_ShowIndustryInfoButton, ref UIPanel ___m_outputSection, ref UIPanel ___m_inputOutputSection, ref UIPanel ___m_inputSection, ref UIPanel ___m_VariationPanel)
+        public static void PostSetTarget(CityServiceWorldInfoPanel __instance, ref InstanceID ___m_InstanceID, ref UIProgressBar ___m_inputBuffer, ref UILabel ___m_inputLabel, ref UISprite ___m_inputSprite, ref UIProgressBar ___m_outputBuffer, ref UILabel ___m_outputLabel, ref UISprite ___m_arrow1, ref UISprite ___m_arrow2, ref UISprite ___m_arrow3, ref UISprite ___m_outputSprite, ref UIButton ___m_ShowIndustryInfoButton, ref UIPanel ___m_outputSection, ref UIPanel ___m_inputOutputSection, ref UIPanel ___m_inputSection, ref UIPanel ___m_VariationPanel, UIDropDown ___m_VariationDropdown)
         {
             ushort building = ___m_InstanceID.Building;
 	    Building data = Singleton<BuildingManager>.instance.m_buildings.m_buffer[building];
@@ -54,12 +61,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
             if (m_processingFacilityAI != null)
             {
                 // the game only knows the names, colors and pictures of its own resources, and other buildings may have left another atlas on the sprites
-                string input = ShowResource(m_processingFacilityAI.m_inputResource1, ___m_inputBuffer, ___m_inputLabel, ___m_inputSprite);
-                string output = ShowResource(m_processingFacilityAI.m_outputResource, ___m_outputBuffer, ___m_outputLabel, ___m_outputSprite);
-                string tooltip = StringUtils.SafeFormat(Locale.Get("INUDSTRYBUILDING_PROCESSINGTOOLTIP"), input, output);
-                ___m_arrow1.tooltip = tooltip;
-                ___m_arrow2.tooltip = tooltip;
-                ___m_arrow3.tooltip = tooltip;
+                ShowProcess(m_processingFacilityAI.m_inputResource1, HatcheryManager.GetProduct(building, m_processingFacilityAI), ___m_inputBuffer, ___m_inputLabel, ___m_inputSprite, ___m_outputBuffer, ___m_outputLabel, ___m_outputSprite, ___m_arrow1, ___m_arrow2, ___m_arrow3);
             }
             if (m_extractingFacilityAI != null)
             {
@@ -69,11 +71,55 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 ___m_VariationPanel.isVisible = true;
                 ___m_ShowIndustryInfoButton.isVisible = true;
             }
+            ShowHatcheryDropdown(building, data.Info, ___m_VariationPanel, ___m_VariationDropdown);
             if (AquacultureExtractorPanel._aquacultureExtractorPanel == null)
             {
                 AquacultureExtractorPanel.Init();
             }
             AquacultureExtractorPanel.ExtractorDropdownCheck();
+        }
+
+        // the game shows this dropdown for buildings with more than one look, a hatchery has only one
+        private static void ShowHatcheryDropdown(ushort buildingID, BuildingInfo info, UIPanel panel, UIDropDown dropDown)
+        {
+            bool isHatchery = HatcheryManager.IsHatchery(info);
+            var label = panel.Find<UILabel>("Label");
+            if (label != null)
+            {
+                if (isHatchery && label.text != "Raises:")
+                {
+                    m_variationText = label.text;
+                    label.text = "Raises:";
+                }
+                else if (!isHatchery && label.text == "Raises:")
+                {
+                    label.text = m_variationText;
+                }
+            }
+            if (isHatchery)
+            {
+                try
+                {
+                    m_isUpdating = true;
+                    dropDown.items = HatcheryManager.ProductNames;
+                    dropDown.selectedIndex = Array.IndexOf(HatcheryManager.Products, HatcheryManager.GetProduct(buildingID, (ProcessingFacilityAI)info.m_buildingAI));
+                }
+                finally
+                {
+                    m_isUpdating = false;
+                }
+                panel.isVisible = true;
+            }
+        }
+
+        private static void ShowProcess(TransferManager.TransferReason inputResource, TransferManager.TransferReason outputResource, UIProgressBar inputBuffer, UILabel inputLabel, UISprite inputSprite, UIProgressBar outputBuffer, UILabel outputLabel, UISprite outputSprite, UISprite arrow1, UISprite arrow2, UISprite arrow3)
+        {
+            string input = ShowResource(inputResource, inputBuffer, inputLabel, inputSprite);
+            string output = ShowResource(outputResource, outputBuffer, outputLabel, outputSprite);
+            string tooltip = StringUtils.SafeFormat(Locale.Get("INUDSTRYBUILDING_PROCESSINGTOOLTIP"), input, output);
+            arrow1.tooltip = tooltip;
+            arrow2.tooltip = tooltip;
+            arrow3.tooltip = tooltip;
         }
 
         private static string ShowResource(TransferManager.TransferReason resource, UIProgressBar buffer, UILabel label, UISprite sprite)
@@ -158,11 +204,25 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
 
         [HarmonyPatch(typeof(CityServiceWorldInfoPanel), "OnVariationDropdownChanged")]
         [HarmonyPrefix]
-        public static bool OnVariationDropdownChangedPre(CityServiceWorldInfoPanel __instance, UIComponent component, int value, ref InstanceID ___m_InstanceID, ref IndustryBuildingAI ___m_IndustryBuildingAI, ref UIDropDown ___m_VariationDropdown, ref UITextField ___m_NameField)
+        public static bool OnVariationDropdownChangedPre(CityServiceWorldInfoPanel __instance, UIComponent component, int value, ref InstanceID ___m_InstanceID, ref IndustryBuildingAI ___m_IndustryBuildingAI, ref UIDropDown ___m_VariationDropdown, ref UITextField ___m_NameField, UIProgressBar ___m_inputBuffer, UILabel ___m_inputLabel, UISprite ___m_inputSprite, UIProgressBar ___m_outputBuffer, UILabel ___m_outputLabel, UISprite ___m_outputSprite, UISprite ___m_arrow1, UISprite ___m_arrow2, UISprite ___m_arrow3)
         {
+            if (m_isUpdating)
+            {
+                return false;
+            }
             ushort buildingID = ___m_InstanceID.Building;
             UITextField nameField = ___m_NameField;
             BuildingInfo info = Singleton<BuildingManager>.instance.m_buildings.m_buffer[buildingID].Info;
+            if (HatcheryManager.IsHatchery(info))
+            {
+                if (value >= 0 && value < HatcheryManager.Products.Length)
+                {
+                    var product = HatcheryManager.Products[value];
+                    Singleton<SimulationManager>.instance.AddAction(() => HatcheryManager.ChangeProduct(buildingID, product));
+                    ShowProcess(((ProcessingFacilityAI)info.m_buildingAI).m_inputResource1, product, ___m_inputBuffer, ___m_inputLabel, ___m_inputSprite, ___m_outputBuffer, ___m_outputLabel, ___m_outputSprite, ___m_arrow1, ___m_arrow2, ___m_arrow3);
+                }
+                return false;
+            }
             if (info.m_buildingAI is ExtractingFacilityAI && info.m_class.m_subService == ItemClass.SubService.PlayerIndustryFarming)
             {
                 if (___m_IndustryBuildingAI.GetVariations(out var variations))

@@ -179,6 +179,10 @@ namespace IndustriesMeetsSunsetHarbor.UI
                     };
                     // the hatchery turns fishmeal into fish again
                     building.m_buyer = Catch.Contains((Reason)factory.m_outputResource) ? "Hatcheries" : null;
+                    if (HatcheryManager.IsHatchery(factory.m_info))
+                    {
+                        building.m_outputs = [.. HatcheryManager.Products.Select(product => (Reason)product)];
+                    }
                     return building;
                 case PowerPlantAI powerPlant:
                     return new Building { m_inputs = [(Reason)powerPlant.m_resourceType], m_outputs = [], m_makesElectricity = true };

@@ -14,6 +14,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         [HarmonyPrefix]
         public static bool ProduceGoods(ProcessingFacilityAI __instance, ushort buildingID, ref Building buildingData, ref Building.Frame frameData, int productionRate, int finalProductionRate, ref Citizen.BehaviourData behaviour, int aliveWorkerCount, int totalWorkerCount, int workPlaceCount, int aliveVisitorCount, int totalVisitorCount, int visitPlaceCount)
         {
+            // a hatchery can raise another fish than the one of its asset
+            var outputResource = HatcheryManager.GetProduct(buildingID, __instance);
             DistrictManager instance = Singleton<DistrictManager>.instance;
             byte district = instance.GetDistrict(buildingData.m_position);
             byte b = instance.GetPark(buildingData.m_position);
@@ -154,7 +156,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                 }
                 int num29 = 0;
                 int num30 = 0;
-                if (__instance.m_outputResource != TransferManager.TransferReason.None)
+                if (outputResource != TransferManager.TransferReason.None)
                 {
                     num29 = ReversePatches.GetOutputBufferSize1(__instance, parkPolicies, instance.m_parks.m_buffer[b].m_finalStorageDelta);
                     num30 = buildingData.m_customBuffer1;
@@ -237,18 +239,18 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                         instance.m_parks.m_buffer[b].AddConsumptionAmount(__instance.m_inputResource4, num35);
                     }
                 }
-                if (__instance.m_outputResource != TransferManager.TransferReason.None)
+                if (outputResource != TransferManager.TransferReason.None)
                 {
                     int num36 = (num13 * finalProductionRate + 99) / 100;
                     num30 = Mathf.Min(num29, num30 + num36);
                     buildingData.m_customBuffer1 = (ushort)num30;
-                    if (__instance.m_outputResource >= (TransferManager.TransferReason)CustomTransferReason.Reason.MealsDeliveryLow)
+                    if (outputResource >= (TransferManager.TransferReason)CustomTransferReason.Reason.MealsDeliveryLow)
                     {
-                        DistrictParkManager.AddProductionAmount(b, (CustomTransferReason.Reason)__instance.m_outputResource, num36);
+                        DistrictParkManager.AddProductionAmount(b, (CustomTransferReason.Reason)outputResource, num36);
                     }
                     else
                     {
-                        instance.m_parks.m_buffer[b].AddProductionAmount(__instance.m_outputResource, num36);
+                        instance.m_parks.m_buffer[b].AddProductionAmount(outputResource, num36);
                     }
                 }
                 num16 = (finalProductionRate * num16 + 50) / 100;
@@ -395,13 +397,13 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                         }
                     }
                     buildingData.m_tempImport |= (byte)num37;
-                    if (__instance.m_outputResource != TransferManager.TransferReason.None)
+                    if (outputResource != TransferManager.TransferReason.None)
                     {
                         if (__instance.m_outputVehicleCount == 0)
                         {
                             if (num30 == num29)
                             {
-                                int num42 = (num30 * ResourceUtils.GetResourcePrice((CustomTransferReason.Reason)__instance.m_outputResource) + 50) / 100;
+                                int num42 = (num30 * ResourceUtils.GetResourcePrice((CustomTransferReason.Reason)outputResource) + 50) / 100;
                                 if ((instance.m_districts.m_buffer[district].m_cityPlanningPolicies & DistrictPolicies.CityPlanning.SustainableFishing) != DistrictPolicies.CityPlanning.None)
                                 {
                                     num42 = (num42 * 105 + 99) / 100;
@@ -410,13 +412,13 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                 Singleton<EconomyManager>.instance.AddResource(EconomyManager.Resource.ResourcePrice, num42, __instance.m_info.m_class);
                                 if (b != 0)
                                 {
-                                    if (__instance.m_outputResource >= (TransferManager.TransferReason)CustomTransferReason.Reason.MealsDeliveryLow)
+                                    if (outputResource >= (TransferManager.TransferReason)CustomTransferReason.Reason.MealsDeliveryLow)
                                     {
-                                        DistrictParkManager.AddExportAmount(b, (CustomTransferReason.Reason)__instance.m_outputResource, num30);
+                                        DistrictParkManager.AddExportAmount(b, (CustomTransferReason.Reason)outputResource, num30);
                                     }
                                     else
                                     {
-                                        instance.m_parks.m_buffer[b].AddExportAmount(__instance.m_outputResource, num30);
+                                        instance.m_parks.m_buffer[b].AddExportAmount(outputResource, num30);
                                     }
                                 }
                                 num30 = 0;
@@ -430,7 +432,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                             int cargo5 = 0;
                             int capacity5 = 0;
                             int outside5 = 0;
-                            __instance.CalculateOwnVehicles(buildingID, ref buildingData, __instance.m_outputResource, ref count5, ref cargo5, ref capacity5, ref outside5);
+                            __instance.CalculateOwnVehicles(buildingID, ref buildingData, outputResource, ref count5, ref cargo5, ref capacity5, ref outside5);
                             buildingData.m_tempExport = (byte)Mathf.Clamp(outside5, buildingData.m_tempExport, 255);
                             int budget = Singleton<EconomyManager>.instance.GetBudget(__instance.m_info.m_class);
                             int productionRate2 = PlayerBuildingAI.GetProductionRate(100, budget);
@@ -446,16 +448,16 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
                                     Amount = 1,
                                     Active = true
                                 };
-                                Singleton<TransferManager>.instance.AddOutgoingOffer(__instance.m_outputResource, offer5);
+                                Singleton<TransferManager>.instance.AddOutgoingOffer(outputResource, offer5);
                             }
                         }
-                        if (__instance.m_outputResource >= (TransferManager.TransferReason)CustomTransferReason.Reason.MealsDeliveryLow)
+                        if (outputResource >= (TransferManager.TransferReason)CustomTransferReason.Reason.MealsDeliveryLow)
                         {
-                            DistrictParkManager.AddBufferStatus(b, (CustomTransferReason.Reason)__instance.m_outputResource, num30, 0, num29);
+                            DistrictParkManager.AddBufferStatus(b, (CustomTransferReason.Reason)outputResource, num30, 0, num29);
                         }
                         else
                         {
-                            instance.m_parks.m_buffer[b].AddBufferStatus(__instance.m_outputResource, num30, 0, num29);
+                            instance.m_parks.m_buffer[b].AddBufferStatus(outputResource, num30, 0, num29);
                         }
                     }
                 }

@@ -25,6 +25,8 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
         {
             AquacultureFarmManager.ObserveBuilding(building);
             AquacultureExtractorManager.ObserveBuilding(building);
+            // the number can be the one of a hatchery that is gone, when its asset was missing
+            HatcheryManager.Remove(building);
         }
 
         [HarmonyPatch(typeof(BuildingManager), "ReleaseBuilding")]
@@ -78,6 +80,7 @@ namespace IndustriesMeetsSunsetHarbor.HarmonyPatches
 
             ResourceMarketManager.MarketBuffers.Remove(building);
             ShopTypeManager.Remove(building);
+            HatcheryManager.Remove(building);
         }
     }
 }

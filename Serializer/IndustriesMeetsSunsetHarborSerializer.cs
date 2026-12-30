@@ -99,6 +99,15 @@ namespace IndustriesMeetsSunsetHarbor.Serializer
                                 CheckStartTuple("ShopTypeSerializer", SaveGameFileVersion, Data, ref Index);
                                 ShopTypeSerializer.LoadData(SaveGameFileVersion, Data, ref Index);
                                 CheckEndTuple("ShopTypeSerializer", SaveGameFileVersion, Data, ref Index);
+
+                                if (Index == Data.Length)
+                                {
+                                    break;
+                                }
+
+                                CheckStartTuple("HatcherySerializer", SaveGameFileVersion, Data, ref Index);
+                                HatcherySerializer.LoadData(SaveGameFileVersion, Data, ref Index);
+                                CheckEndTuple("HatcherySerializer", SaveGameFileVersion, Data, ref Index);
                                 break;
                             }
                         }
@@ -176,6 +185,11 @@ namespace IndustriesMeetsSunsetHarbor.Serializer
                     // ShopType settings
                     StorageData.WriteUInt32(uiTUPLE_START, Data);
                     ShopTypeSerializer.SaveData(Data);
+                    StorageData.WriteUInt32(uiTUPLE_END, Data);
+
+                    // Hatchery settings
+                    StorageData.WriteUInt32(uiTUPLE_START, Data);
+                    HatcherySerializer.SaveData(Data);
                     StorageData.WriteUInt32(uiTUPLE_END, Data);
 
                     m_serializableData.SaveData(DataID, Data.ToArray());
